@@ -35,7 +35,7 @@ pfbot mode status --config config.yml
 ### Создать топик услуги и тихо привязать его к подзадаче `Chat`
 
 ```json
-POST http://<host>:8090/api/v1/topics
+POST https://<host>/api/v1/topics
 {
   "telegram_chat_id": -1001234567890,
   "topic_name": "Научная статья 1",
@@ -49,23 +49,34 @@ POST http://<host>:8090/api/v1/topics
 - Если Planfix `/endpoints/telegram` ответил таймаутом, сервис вернёт `HTTP 200` с `telegram_topic_id`, `status: "bind_uncertain"`, `bound: false`, чтобы сценарий Планфикса не потерял ID топика. Допривязка: `POST /api/v1/topics/{topic_id}/bind`.
 - Для агентских топиков без синхронизации с Планфиксом передайте `"bind_planfix": false`.
 
-### Закрыть / переоткрыть / переименовать топик
+### Закрыть / переоткрыть / переименовать / удалить топик и управлять `#General`
 
 ```json
-POST http://<host>:8090/api/v1/topics/42/close
+POST https://<host>/api/v1/topics/42/close
 { "telegram_chat_id": -1001234567890, "reason": "task closed" }
 
-POST http://<host>:8090/api/v1/topics/42/reopen
+POST https://<host>/api/v1/topics/42/reopen
 { "telegram_chat_id": -1001234567890 }
 
-POST http://<host>:8090/api/v1/topics/42/edit
+POST https://<host>/api/v1/topics/42/edit
 { "telegram_chat_id": -1001234567890, "name": "Публикация Forbes" }
+
+POST https://<host>/api/v1/topics/42/delete
+{ "telegram_chat_id": -1001234567890 }
+
+POST https://<host>/api/v1/topics/general/bind
+{ "telegram_chat_id": -1001234567890, "chat_task_id": 39 }
+
+POST https://<host>/api/v1/topics/general/hide
+{ "telegram_chat_id": -1001234567890 }
 ```
+
+- Для `#General` доступны действия `edit` (передать `name`), `close`, `reopen`, `hide`, `unhide` (`POST /api/v1/topics/general/{action}`).
 
 ### Выпустить одноразовую ссылку-приглашение (`member_limit=1`)
 
 ```json
-POST http://<host>:8090/api/v1/invites
+POST https://<host>/api/v1/invites
 {
   "telegram_chat_id": -1001234567890,
   "name": "client:10",
@@ -75,17 +86,53 @@ POST http://<host>:8090/api/v1/invites
 }
 ```
 
-### Убрать уволенного менеджера из всех клиентских групп
+### Убрать уволенного менеджера из всех клиентских групп и модерировать группу
 
 ```json
-POST http://<host>:8090/api/v1/groups/offboard-user
+POST https://<host>/api/v1/groups/offboard-user
 { "user_id": 5550001, "unban_after": true }
+
+POST https://<host>/api/v1/groups/-1001234567890/info
+{ "title": "Новый заголовок", "description": "Описание" }
+
+POST https://<host>/api/v1/groups/-1001234567890/permissions
+{ "permissions": { "can_send_messages": true, "can_pin_messages": false } }
+
+POST https://<host>/api/v1/groups/-1001234567890/members/ban
+{ "user_id": 5550002, "revoke_messages": false }
+```
+
+### Отправка, правка, закрепление, реакции и удаление сообщений от бота
+
+```json
+POST https://<host>/api/v1/messages/send
+{
+  "telegram_chat_id": -1001234567890,
+  "message_thread_id": 42,
+  "text": "Служебное уведомление",
+  "protect_content": true
+}
+
+POST https://<host>/api/v1/messages/edit
+{ "telegram_chat_id": -1001234567890, "message_id": 101, "text": "Обновлённый текст" }
+
+POST https://<host>/api/v1/messages/pin
+{ "telegram_chat_id": -1001234567890, "message_id": 101, "disable_notification": true }
+
+POST https://<host>/api/v1/messages/unpin
+{ "telegram_chat_id": -1001234567890, "message_id": 101 }
+
+POST https://<host>/api/v1/messages/reaction
+{ "telegram_chat_id": -1001234567890, "message_id": 101, "reaction": [{"type": "custom_emoji", "custom_emoji_id": "5368324170671202286"}] }
+
+POST https://<host>/api/v1/messages/delete
+{ "telegram_chat_id": -1001234567890, "message_id": 101 }
 ```
 
 ### Пакетная регистрация клиентских супергрупп (до 500 за запрос)
 
 ```json
-POST http://<host>:8090/api/v1/groups/register-batch
+POST https://<host>/api/v1/groups/register-batch
 {
   "groups": [
     {
@@ -110,10 +157,10 @@ POST http://<host>:8090/api/v1/groups/register-batch
 ### Проверка дрифта вебхука и очистка SQLite
 
 ```json
-POST http://<host>:8090/api/v1/mode/check-drift
+POST https://<host>/api/v1/mode/check-drift
 { "auto_heal": true }
 
-POST http://<host>:8090/api/v1/maintenance/cleanup
+POST https://<host>/api/v1/maintenance/cleanup
 { "retention_days": 30 }
 ```
 

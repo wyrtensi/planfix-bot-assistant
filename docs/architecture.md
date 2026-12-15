@@ -47,6 +47,11 @@ planfix-bot-assistant/
 ├── Dockerfile
 ├── docker-compose.yml
 ├── README.md
+├── deploy/
+│   ├── Caddyfile.example                  # Пример HTTPS reverse proxy (Caddy)
+│   └── nginx.conf.example                 # Пример HTTPS reverse proxy (Nginx)
+├── scripts/
+│   └── backup-sqlite.sh                   # WAL-безопасный бэкап SQLite
 ├── docs/
 │   ├── architecture.md
 │   └── planfix-buttons-guide.md
@@ -88,32 +93,33 @@ planfix-bot-assistant/
 │   │       └── integrations.py            # /integration/telegram/bots/{id}/webhook, /endpoints/telegram, Incoming Webhook
 │   ├── services/
 │   │   ├── webhook_sync.py                # Атомарная синхронизация secretToken + setWebhook -> Planfix + проверка getWebhookInfo
+│   │   ├── maintenance.py                 # Проверка дрифта вебхука (auto_heal) и TTL-очистка SQLite
 │   │   ├── topics.py                      # Полный цикл топиков + тихий /task (own_bot) или делегирование (official_planfix_bot)
 │   │   ├── invites.py                     # Инвайты (member_limit=1 / join_request), отзыв, обновление
 │   │   ├── moderation.py                  # Управление чатом, аватарка, права, аудит прав бота (bot-rights)
 │   │   ├── offboarding.py                 # Массовое удаление уволенного сотрудника из всех групп (с защитой от кика бота)
-│   │   ├── messages.py                    # Отправка/редактирование/закреп/реакции (protect_content)
+│   │   ├── messages.py                    # Отправка/редактирование/удаление/закреп/откреп/реакции (protect_content)
 │   │   ├── planfix_sync.py                # Реестр групп в Planfix Directory, события в DataTags, Incoming Webhook
 │   │   ├── analytics.py                   # SLA и выгрузка комментариев через POST /comment/list
 │   │   ├── onboarding_bot.py              # Бот-пропуск (DM /start, join_request, режимы контактов и предохранители)
 │   │   ├── onboarding_i18n.py             # RU/EN локализация сообщений бота-пропуска
 │   │   └── alerter.py                     # Redacted-уведомления оператору/менеджеру
 │   ├── runtime/
-│   │   └── container.py                   # Сборка зависимостей, lifespan, graceful shutdown
+│   │   └── container.py                   # Сборка зависимостей, lifespan, фоновые задачи, graceful shutdown
 │   ├── api/
-│   │   ├── app.py                         # FastAPI app, Bearer auth, единый обработчик ошибок
-│   │   ├── routes_health.py               # /healthz, /readyz, /api/v1/mode/status, /api/v1/mode/sync-webhook
-│   │   ├── routes_groups.py               # Группы, права, аватарка, оффбординг, аудит прав бота
+│   │   ├── app.py                         # FastAPI app, Bearer auth, единый обработчик ошибок (42 маршрута)
+│   │   ├── routes_health.py               # /healthz, /readyz, /api/v1/mode/status|sync-webhook|check-drift, /maintenance/cleanup
+│   │   ├── routes_groups.py               # Группы, register-batch, create-via-assistant, права, аватарка, оффбординг, bot-rights
 │   │   ├── routes_topics.py               # Топики, #General, ручная допривязка /bind
 │   │   ├── routes_invites.py              # Инвайты и отзыв ссылок
-│   │   ├── routes_messages.py             # Сообщения, медиа, закрепы
+│   │   ├── routes_messages.py             # Сообщения: send, edit, delete, pin, unpin, reaction
 │   │   ├── routes_planfix.py              # Planfix REST v2 фасад + SLA-аналитика
 │   │   └── routes_onboarding.py           # /api/v1/onboarding/* и /webhook/onboarding-bot
 │   ├── cli/
 │   │   ├── app.py                         # Корневой Typer CLI (`pfbot`)
-│   │   ├── cmd_serve.py                   # serve, mode status, sync-webhook
-│   │   ├── cmd_groups.py                  # groups register | audit-rights | offboard-user
-│   │   ├── cmd_topics.py                  # topics create | bind | close | reopen | edit
+│   │   ├── cmd_serve.py                   # serve, mode status | sync-webhook | check-drift | cleanup
+│   │   ├── cmd_groups.py                  # groups register | register-batch | audit-rights | offboard-user
+│   │   ├── cmd_topics.py                  # topics create | bind | edit | close | reopen
 │   │   ├── cmd_invites.py                 # invites create | revoke
 │   │   └── cmd_onboarding.py              # onboarding create-link | sync-webhook
 │   └── testing/

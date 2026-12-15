@@ -50,8 +50,27 @@ uv run ruff check src tests
 uv run ruff format --check src tests
 ```
 
-## Документация
+## Где взять каждый токен и ID
+
+| Параметр / Env | Откуда брать |
+|---|---|
+| `PFBOT_TELEGRAM__BOT_TOKEN` | Создать основного бота в `@BotFather` (`/newbot`) и подключить его в Планфиксе: **Управление аккаунтом -> Интеграции -> Мессенджеры -> Telegram -> Добавить бота**. |
+| `PFBOT_ONBOARDING_BOT__BOT_TOKEN` | Опционально: создать отдельного бота-пропуска в `@BotFather` (если включаете `onboarding_bot.enabled: true`). Подключать его в Планфикс не нужно. |
+| `planfix.account_base_url` | URL вашего аккаунта вида `https://<account>.planfix.com` (без `/rest`). |
+| `PFBOT_PLANFIX__REST_TOKEN` | Планфикс -> **Управление аккаунтом -> Доступ к API -> REST API -> Создать токен**. Обязательно включить scope `SYSTEM_SETTINGS` (для `POST /rest/integration/telegram/bots/{id}/webhook`), плюс права на задачи/контакты/пользователей/справочники. |
+| `PFBOT_PLANFIX__WEBHOOK_SECRET_TOKEN` | Сгенерировать случайную строку 32–256 символов `[A-Za-z0-9_-]` (`python -c "import secrets; print(secrets.token_urlsafe(32))"`). Команда `pfbot mode sync-webhook` сама запишет её в Планфикс и синхронно вызовет Telegram `setWebhook`. |
+| `planfix.service_employee_telegram_id` | Привязать 1 служебного сотрудника Планфикса (с английским именем) в **Профиль -> Подписки и уведомления -> Telegram -> Подписаться**. Его числовой TG ID получить через `@userinfobot` или `telegram-assistant whoami`. |
+| `PFBOT_HTTP__BEARER_TOKEN` | Сгенерировать случайный секрет и передавать его в заголовке `Authorization: Bearer ...` из кнопок/сценариев Планфикса. |
+| `PFBOT_ONBOARDING_BOT__WEBHOOK_SECRET_TOKEN` | Сгенерировать случайную строку `[A-Za-z0-9_-]`; после деплоя с HTTPS выполнить `pfbot onboarding sync-webhook --config config.yml`. |
+| `telegram_assistant.base_url`, `PFBOT_TELEGRAM_ASSISTANT__BEARER_TOKEN`, `account_id` | Адрес и `http_api.auth_token` запущенного HTTP API `telegram-assistant` (`http://127.0.0.1:8085`), плюс имя аккаунта (`X-Telegram-Account`) для мультиаккаунта. |
+| `planfix.directory_id`, `audit_datatag_id`, `onboarding_bot.new_contact_template_id` | Опционально (`0` = выключено). ID берутся в Web UI Планфикса или через `POST /rest/directory/list`, `POST /rest/datatag/list`, `GET /rest/contact/templates`. |
+
+## Документация и ссылки
 
 - Архитектурный дизайн: `docs/architecture.md`
-- Настройка кнопок и сценариев Планфикса: `docs/planfix-buttons-guide.md`
-- Эталонный слепок Planfix API: `planfix-snapshot/SNAPSHOT-MANIFEST.md`
+- Настройка Планфикса, кнопок, сценариев и пост-деплой smoke-тест: `docs/planfix-buttons-guide.md`
+- Шаблон конфигурации: `config.example.yml`
+- Эталонный слепок Planfix API: `planfix-snapshot/SNAPSHOT-MANIFEST.md` и `planfix-snapshot/telegram-integration/live-verified-contracts.json`
+- MTProto-сервис создания супергрупп (`telegram-assistant`): https://github.com/popstas/telegram-assistant (расширенная версия v1.0.0: https://github.com/popstas/telegram-assistant/pull/31)
+- Официальная документация Planfix REST API v2: https://help.planfix.com/restapidocs/
+- Официальная документация Telegram Bot API: https://core.telegram.org/bots/api

@@ -76,6 +76,14 @@ def _make_full_tg_mock() -> httpx.AsyncClient:
             mid = counters["msg"]
             counters["msg"] += 1
             return httpx.Response(200, json={"ok": True, "result": {"message_id": mid}})
+        if method == "editMessageText":
+            return httpx.Response(
+                200,
+                json={
+                    "ok": True,
+                    "result": {"message_id": data["message_id"], "text": data["text"]},
+                },
+            )
         return httpx.Response(200, json={"ok": True, "result": True})
 
     return httpx.AsyncClient(
@@ -390,7 +398,7 @@ async def test_every_registered_fastapi_endpoint_is_exercised(tmp_path: Path) ->
                     json_body={"telegram_chat_id": -1001, "invite_link": inv_link},
                 )
 
-                # 5. Messages (all 2 endpoints)
+                # 5. Messages (all 6 endpoints)
                 msg_resp = await call(
                     client,
                     "POST",
@@ -403,11 +411,48 @@ async def test_every_registered_fastapi_endpoint_is_exercised(tmp_path: Path) ->
                     },
                 )
                 mid = msg_resp.json()["message_id"]
+                edit_resp = await call(
+                    client,
+                    "POST",
+                    "/api/v1/messages/edit",
+                    "/api/v1/messages/edit",
+                    json_body={
+                        "telegram_chat_id": -1001,
+                        "message_id": mid,
+                        "text": "Notice updated",
+                    },
+                )
+                assert edit_resp.json()["text"] == "Notice updated"
                 await call(
                     client,
                     "POST",
                     "/api/v1/messages/pin",
                     "/api/v1/messages/pin",
+                    json_body={"telegram_chat_id": -1001, "message_id": mid},
+                )
+                await call(
+                    client,
+                    "POST",
+                    "/api/v1/messages/unpin",
+                    "/api/v1/messages/unpin",
+                    json_body={"telegram_chat_id": -1001, "message_id": mid},
+                )
+                await call(
+                    client,
+                    "POST",
+                    "/api/v1/messages/reaction",
+                    "/api/v1/messages/reaction",
+                    json_body={
+                        "telegram_chat_id": -1001,
+                        "message_id": mid,
+                        "reaction": [{"type": "emoji", "emoji": "\U0001f44d"}],
+                    },
+                )
+                await call(
+                    client,
+                    "POST",
+                    "/api/v1/messages/delete",
+                    "/api/v1/messages/delete",
                     json_body={"telegram_chat_id": -1001, "message_id": mid},
                 )
 
@@ -480,7 +525,7 @@ async def test_every_registered_fastapi_endpoint_is_exercised(tmp_path: Path) ->
 
             uncovered = expected_routes - covered
             assert uncovered == set(), f"Uncovered HTTP routes: {sorted(uncovered)}"
-            assert len(expected_routes) == 38
+            assert len(expected_routes) == 42
         finally:
             await container.shutdown()
 

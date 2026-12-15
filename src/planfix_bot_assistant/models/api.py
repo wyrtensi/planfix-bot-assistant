@@ -157,6 +157,29 @@ class PinMessageRequest(BaseModel):
     disable_notification: bool = True
 
 
+class UnpinMessageRequest(BaseModel):
+    telegram_chat_id: int
+    message_id: int | None = None
+
+
+class EditMessageRequest(BaseModel):
+    telegram_chat_id: int
+    message_id: int
+    text: str
+    parse_mode: str | None = None
+
+
+class DeleteMessageRequest(BaseModel):
+    telegram_chat_id: int
+    message_id: int
+
+
+class ReactionMessageRequest(BaseModel):
+    telegram_chat_id: int
+    message_id: int
+    reaction: list[dict[str, Any]] = Field(default_factory=list)
+
+
 class CreateOnboardingLinkRequest(BaseModel):
     telegram_chat_id: int
     contact_id: int | None = None
