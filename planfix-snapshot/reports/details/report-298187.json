@@ -1,0 +1,48 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /report/298187",
+  "data": {
+    "result": "success",
+    "repost": {
+      "id": 298187,
+      "name": "All tasks completed by employees this week",
+      "fields": [
+        {
+          "id": 2136941,
+          "num": 0,
+          "name": "Task",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136943,
+          "num": 1,
+          "name": "Project",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136945,
+          "num": 2,
+          "name": "Completed",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136947,
+          "num": 3,
+          "name": "Employee",
+          "formula": "",
+          "hidden": true
+        },
+        {
+          "id": 2136949,
+          "num": 4,
+          "name": "Status",
+          "formula": "",
+          "hidden": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "http_status": 200,
+  "method": "getMe",
+  "data": {
+    "ok": true,
+    "result": {
+      "id": 1000000001,
+      "is_bot": true,
+      "first_name": "PlanfixBot",
+      "username": "example_planfix_bot",
+      "active_usernames": [
+        "example_planfix_bot"
+      ],
+      "can_join_groups": true,
+      "can_read_all_group_messages": true,
+      "supports_inline_queries": false,
+      "needs_inline_query_location": false,
+      "supports_guest_queries": true,
+      "can_connect_to_business": true,
+      "has_main_web_app": false,
+      "has_topics_enabled": true,
+      "has_topic_sidebar": true,
+      "allows_users_to_create_topics": false,
+      "can_manage_bots": true,
+      "supports_join_request_queries": true
+    }
+  }
+}

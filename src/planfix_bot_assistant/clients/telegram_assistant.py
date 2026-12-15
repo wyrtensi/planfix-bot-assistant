@@ -1,0 +1,195 @@
+"""Optional HTTP bridge to existing MTProto telegram-assistant service."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import httpx
+
+from planfix_bot_assistant.clients.http import create_http_client
+from planfix_bot_assistant.errors import TelegramAssistantError
+
+
+class TelegramAssistantClient:
+    """Client for MTProto-only operations (group creation, bot onboarding, @planfix_bot /task)."""
+
+    def __init__(
+        self,
+        *,
+        base_url: str,
+        bearer_token: str = "",
+        account_id: str = "",
+        timeout_sec: float = 30.0,
+        http_client: httpx.AsyncClient | None = None,
+    ) -> None:
+        self._base_url = base_url.rstrip("/")
+        self._bearer_token = bearer_token
+        self._account_id = account_id.strip()
+        self._owns_client = http_client is None
+        self._client = http_client or create_http_client(
+            base_url=self._base_url,
+            timeout_sec=timeout_sec,
+        )
+
+    async def close(self) -> None:
+        if self._owns_client:
+            await self._client.aclose()
+
+    def _headers(self) -> dict[str, str]:
+        headers = {"Content-Type": "application/json"}
+        if self._bearer_token:
+            headers["Authorization"] = f"Bearer {self._bearer_token}"
+        if self._account_id:
+            headers["X-Telegram-Account"] = self._account_id
+        return headers
+
+    def _telegram_path(self, subpath: str) -> str:
+        clean_sub = subpath if subpath.startswith("/") else f"/{subpath}"
+        base_path = httpx.URL(self._base_url).path.rstrip("/")
+        if base_path.endswith("/telegram"):
+            return clean_sub
+        return f"/telegram{clean_sub}"
+
+    async def _post(self, subpath: str, payload: dict[str, Any]) -> dict[str, Any]:
+        path = self._telegram_path(subpath)
+        try:
+            resp = await self._client.post(path, json=payload, headers=self._headers())
+        except httpx.HTTPError as exc:
+            raise TelegramAssistantError(path, 503, str(exc)) from exc
+
+        if resp.status_code >= 400:
+            detail = resp.text[:300]
+            try:
+                parsed = resp.json()
+                if isinstance(parsed, dict) and "detail" in parsed:
+                    detail = str(parsed["detail"])
+            except Exception:
+                pass
+            raise TelegramAssistantError(path, resp.status_code, detail)
+
+        return dict(resp.json()) if resp.content else {}
+
+    async def create_group(
+        self,
+        *,
+        title: str,
+        external_ref: str | int | None = None,
+        about: str | None = None,
+        folder_name: str | None = None,
+        skip_folder: bool | None = None,
+        enable_topics: bool = True,
+        create_invite_link: bool = True,
+        admins: list[str] | None = None,
+        reserve_admins: list[str] | None = None,
+        invite_only: bool | None = None,
+        topics_layout: str | None = None,
+    ) -> dict[str, Any]:
+        effective_skip_folder = (folder_name is None) if skip_folder is None else skip_folder
+        payload: dict[str, Any] = {
+            "title": title,
+            "enable_topics": enable_topics,
+            "create_invite_link": create_invite_link,
+            "skip_folder": effective_skip_folder,
+        }
+        if external_ref is not None:
+            payload["external_ref"] = external_ref
+        if about:
+            payload["about"] = about
+        if folder_name:
+            payload["folder_name"] = folder_name
+        if admins:
+            payload["admins"] = list(admins)
+        if reserve_admins is not None:
+            payload["reserve_admins"] = list(reserve_admins)
+        if invite_only is not None:
+            payload["invite_only"] = invite_only
+        if topics_layout:
+            payload["topics_layout"] = topics_layout
+        return await self._post("/groups", payload)
+
+    async def add_bot(
+        self,
+        *,
+        telegram_chat_id: int,
+        bot: str | int,
+        as_admin: bool = True,
+        change_info: bool = False,
+        post_messages: bool = False,
+        edit_messages: bool = False,
+        delete_messages: bool = False,
+        ban_users: bool = True,
+        invite_users: bool = True,
+        pin_messages: bool = True,
+        manage_topics: bool = True,
+        manage_call: bool = False,
+        add_admins: bool = False,
+        anonymous: bool = False,
+        other: bool = True,
+        rank: str = "bot",
+    ) -> dict[str, Any]:
+        """Add a bot to a chat via telegram-assistant with least-privilege admin defaults."""
+        payload: dict[str, Any] = {
+            "telegram_chat_id": telegram_chat_id,
+            "bot": bot,
+            "as_admin": as_admin,
+            "change_info": change_info,
+            "post_messages": post_messages,
+            "edit_messages": edit_messages,
+            "delete_messages": delete_messages,
+            "ban_users": ban_users,
+            "invite_users": invite_users,
+            "pin_messages": pin_messages,
+            "manage_topics": manage_topics,
+            "manage_call": manage_call,
+            "add_admins": add_admins,
+            "anonymous": anonymous,
+            "other": other,
+            "rank": rank,
+        }
+        return await self._post("/bots/add", payload)
+
+    async def create_topic(
+        self,
+        *,
+        telegram_chat_id: int,
+        topic_name: str,
+        external_ref: str | int | None = None,
+        message: str | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "telegram_chat_id": telegram_chat_id,
+            "topic_name": topic_name,
+        }
+        if external_ref is not None:
+            payload["external_ref"] = external_ref
+        if message is not None:
+            payload["message"] = message
+        return await self._post("/topics", payload)
+
+    async def close_topic(
+        self,
+        telegram_chat_id: int,
+        topic_id: int,
+        *,
+        reason: str | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {"telegram_chat_id": telegram_chat_id}
+        if reason:
+            payload["reason"] = reason
+        return await self._post(f"/topics/{topic_id}/close", payload)
+
+    async def send_task_command(
+        self,
+        *,
+        telegram_chat_id: int,
+        topic_id: int | None,
+        chat_task_id: int,
+    ) -> dict[str, Any]:
+        """Delegate /task <chat_task_id> to MTProto userbot (for official @planfix_bot mode)."""
+        payload: dict[str, Any] = {
+            "telegram_chat_id": telegram_chat_id,
+            "text": f"/task {chat_task_id}",
+        }
+        if topic_id is not None and topic_id > 0:
+            payload["telegram_topic_id"] = topic_id
+        return await self._post("/messages", payload)

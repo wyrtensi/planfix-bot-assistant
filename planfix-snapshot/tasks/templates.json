@@ -1,0 +1,12 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /task/templates",
+  "data": {
+    "result": "success",
+    "templates": [
+      {
+        "id": 5
+      }
+    ]
+  }
+}

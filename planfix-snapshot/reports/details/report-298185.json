@@ -1,0 +1,41 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /report/298185",
+  "data": {
+    "result": "success",
+    "repost": {
+      "id": 298185,
+      "name": "Task completion: planned and actual",
+      "fields": [
+        {
+          "id": 2136933,
+          "num": 0,
+          "name": "Task",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136935,
+          "num": 1,
+          "name": "Completion plan",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136937,
+          "num": 2,
+          "name": "Actual completion",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136939,
+          "num": 3,
+          "name": "Overdued, hour",
+          "formula": "(C-B)/60",
+          "hidden": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,563 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /report/list",
+  "request": {
+    "offset": 0,
+    "pageSize": 100,
+    "fields": "id,name,fields"
+  },
+  "data": {
+    "result": "success",
+    "reports": [
+      {
+        "id": 298177,
+        "name": "Effectiveness of employees' work",
+        "fields": [
+          {
+            "id": 2136883,
+            "num": 0,
+            "name": "Employee",
+            "formula": "",
+            "hidden": true
+          },
+          {
+            "id": 2136885,
+            "num": 1,
+            "name": "Task",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136887,
+            "num": 2,
+            "name": "Task acception date",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136889,
+            "num": 3,
+            "name": "Due date",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136891,
+            "num": 4,
+            "name": "Actual completion date",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136893,
+            "num": 5,
+            "name": "Planned work time",
+            "formula": "(D-C)/60",
+            "hidden": false
+          },
+          {
+            "id": 2136895,
+            "num": 6,
+            "name": "Actual work time",
+            "formula": "(E-C)/60",
+            "hidden": false
+          },
+          {
+            "id": 2136897,
+            "num": 7,
+            "name": "Relation",
+            "formula": "F/G",
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "id": 298179,
+        "name": "Incomplete overdued tasks",
+        "fields": [
+          {
+            "id": 2136899,
+            "num": 0,
+            "name": "Task",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136901,
+            "num": 1,
+            "name": "Project",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136903,
+            "num": 2,
+            "name": "Requests to change deadline, number",
+            "formula": "",
+            "hidden": true
+          },
+          {
+            "id": 2136905,
+            "num": 3,
+            "name": "Assignees",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136907,
+            "num": 4,
+            "name": "Start, plan",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136909,
+            "num": 5,
+            "name": "Planned completion",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136911,
+            "num": 6,
+            "name": "Status",
+            "formula": "",
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "id": 298181,
+        "name": "Declined tasks",
+        "fields": [
+          {
+            "id": 2136913,
+            "num": 0,
+            "name": "Creation date",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136915,
+            "num": 1,
+            "name": "Project",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136917,
+            "num": 2,
+            "name": "Task name",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136919,
+            "num": 3,
+            "name": "Reason of declining",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136921,
+            "num": 4,
+            "name": "Current status",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136923,
+            "num": 5,
+            "name": "Who declined",
+            "formula": "",
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "id": 298183,
+        "name": "Overdue tasks",
+        "fields": [
+          {
+            "id": 2136925,
+            "num": 0,
+            "name": "Employee",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136927,
+            "num": 1,
+            "name": "Project ",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136929,
+            "num": 2,
+            "name": "Task",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136931,
+            "num": 3,
+            "name": "Number of overdue tasks",
+            "formula": "",
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "id": 298185,
+        "name": "Task completion: planned and actual",
+        "fields": [
+          {
+            "id": 2136933,
+            "num": 0,
+            "name": "Task",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136935,
+            "num": 1,
+            "name": "Completion plan",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136937,
+            "num": 2,
+            "name": "Actual completion",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136939,
+            "num": 3,
+            "name": "Overdued, hour",
+            "formula": "(C-B)/60",
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "id": 298187,
+        "name": "All tasks completed by employees this week",
+        "fields": [
+          {
+            "id": 2136941,
+            "num": 0,
+            "name": "Task",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136943,
+            "num": 1,
+            "name": "Project",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136945,
+            "num": 2,
+            "name": "Completed",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136947,
+            "num": 3,
+            "name": "Employee",
+            "formula": "",
+            "hidden": true
+          },
+          {
+            "id": 2136949,
+            "num": 4,
+            "name": "Status",
+            "formula": "",
+            "hidden": true
+          }
+        ]
+      },
+      {
+        "id": 298189,
+        "name": "Tasks: start today",
+        "fields": [
+          {
+            "id": 2136951,
+            "num": 0,
+            "name": "Start date",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136953,
+            "num": 1,
+            "name": "№",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136955,
+            "num": 2,
+            "name": "Name",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136957,
+            "num": 3,
+            "name": "Project",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136959,
+            "num": 4,
+            "name": "Customer",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136961,
+            "num": 5,
+            "name": "Assigner",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136963,
+            "num": 6,
+            "name": "Assignees",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136965,
+            "num": 7,
+            "name": "Status",
+            "formula": "",
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "id": 298191,
+        "name": "Time spent by employees on their tasks",
+        "fields": [
+          {
+            "id": 2136967,
+            "num": 0,
+            "name": "Employee",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136969,
+            "num": 1,
+            "name": "Task",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136971,
+            "num": 2,
+            "name": "Project ",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136973,
+            "num": 3,
+            "name": "Status history. Status",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136975,
+            "num": 4,
+            "name": "+Time with status",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136977,
+            "num": 5,
+            "name": "Time until task acceptance in hours",
+            "formula": "If(D=\"New\";E;)",
+            "hidden": false
+          },
+          {
+            "id": 2136979,
+            "num": 6,
+            "name": "Task work time in hours",
+            "formula": "If(D=\"In progress\";E;)",
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "id": 298193,
+        "name": "How fast do employees accept tasks?",
+        "fields": [
+          {
+            "id": 2136981,
+            "num": 0,
+            "name": "Employee",
+            "formula": "",
+            "hidden": true
+          },
+          {
+            "id": 2136983,
+            "num": 1,
+            "name": "Task",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136985,
+            "num": 2,
+            "name": "Project",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136987,
+            "num": 3,
+            "name": "Task creation date",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136989,
+            "num": 4,
+            "name": "Task acceptance date",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136991,
+            "num": 5,
+            "name": "Task reaction time, hour",
+            "formula": "(E-D)/60",
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "id": 298195,
+        "name": "How fast do employees complete tasks?",
+        "fields": [
+          {
+            "id": 2136993,
+            "num": 0,
+            "name": "Employee",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136995,
+            "num": 1,
+            "name": "Task",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136997,
+            "num": 2,
+            "name": "Project",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2136999,
+            "num": 3,
+            "name": "Task acceptance date",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2137001,
+            "num": 4,
+            "name": "Task completion date ",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2137003,
+            "num": 5,
+            "name": "Completion time, hour",
+            "formula": "(E-D)/60",
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "id": 298197,
+        "name": "Tasks ignored by employees",
+        "fields": [
+          {
+            "id": 2137005,
+            "num": 0,
+            "name": "Employee",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2137007,
+            "num": 1,
+            "name": "Project",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2137009,
+            "num": 2,
+            "name": "Task",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2137011,
+            "num": 3,
+            "name": "Creation date",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2137013,
+            "num": 4,
+            "name": "Planned start",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2137015,
+            "num": 5,
+            "name": "Planned completion",
+            "formula": "",
+            "hidden": false
+          },
+          {
+            "id": 2137017,
+            "num": 6,
+            "name": "Actions",
+            "formula": "",
+            "hidden": true
+          },
+          {
+            "id": 2137019,
+            "num": 7,
+            "name": "Status of the task",
+            "formula": "",
+            "hidden": false
+          }
+        ]
+      }
+    ]
+  }
+}

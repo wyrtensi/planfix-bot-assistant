@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "planfix-bot-assistant"
+version = "0.1.0"
+description = "Architecture 2 Telegram Bot API and Planfix REST v2 orchestration service with official @planfix_bot compatibility mode and optional onboarding bot"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiosqlite>=0.20,<1",
+    "fastapi>=0.115,<1",
+    "httpx[http2]>=0.28,<1",
+    "orjson>=3.10,<4",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.7,<3",
+    "pyyaml>=6.0,<7",
+    "structlog>=24.4,<27",
+    "typer>=0.15,<1",
+    "uvicorn[standard]>=0.34,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<10",
+    "pytest-asyncio>=0.25,<2",
+    "ruff>=0.9,<1",
+]
+
+[project.scripts]
+pfbot = "planfix_bot_assistant.cli.app:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/planfix_bot_assistant"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "RUF"]
+ignore = ["B008"]

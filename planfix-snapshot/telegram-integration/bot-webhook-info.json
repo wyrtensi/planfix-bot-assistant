@@ -1,0 +1,31 @@
+{
+  "http_status": 200,
+  "method": "getWebhookInfo",
+  "data": {
+    "ok": true,
+    "result": {
+      "url": "https://example.planfix.com/endpoints/telegram?botId=1000000001",
+      "has_custom_certificate": false,
+      "pending_update_count": 0,
+      "max_connections": 40,
+      "ip_address": "198.51.100.10",
+      "allowed_updates": [
+        "message",
+        "edited_message",
+        "channel_post",
+        "edited_channel_post",
+        "inline_query",
+        "chosen_inline_result",
+        "callback_query",
+        "my_chat_member",
+        "chat_member",
+        "message_reaction",
+        "message_reaction_count",
+        "business_connection",
+        "business_message",
+        "edited_business_message",
+        "deleted_business_messages"
+      ]
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "captured_at_utc": "2026-12-11T18:13:25.374629+00:00",
+  "source_account": "example.planfix.com (sanitized snapshot)",
+  "telegram_bot_id": 1000000001,
+  "telegram_bot_username": "@example_planfix_bot",
+  "test_supergroup_id": -1001000000001,
+  "planfix_webhook_endpoint_template": "https://<account>.planfix.com/endpoints/telegram?botId=<botId>",
+  "verified_behaviors": {
+    "webhook_settings_api": {
+      "endpoint": "POST /rest/integration/telegram/bots/{botId}/webhook",
+      "required_scope": "SYSTEM_SETTINGS (34)",
+      "request_example": {
+        "secretToken": "<32..256 chars matching ^[A-Za-z0-9_-]+$>",
+        "webhookManagedExternally": true
+      },
+      "response_example": {
+        "result": "success",
+        "webhookManagedExternally": true,
+        "botId": 1000000001,
+        "webhookSecretTokenConfigured": true
+      },
+      "critical_gotcha": "Updating secretToken in Planfix REST API does NOT call Telegram setWebhook. Caller MUST synchronously call Telegram setWebhook(url=..., secret_token=...) or Planfix rejects Telegram updates with HTTP 500."
+    },
+    "endpoints_telegram_auth": {
+      "header": "X-Telegram-Bot-Api-Secret-Token",
+      "missing_or_wrong_secret_http_status": 500,
+      "valid_secret_http_status": 200,
+      "valid_secret_response_body": "",
+      "content_length": 0
+    },
+    "endpoints_telegram_idempotency": {
+      "deduplicates_update_id": false,
+      "deduplicates_message_id": false,
+      "live_proof_2026_12_11": "Sending identical Update (same update_id & message_id) twice 1.5s apart returned HTTP 200 both times and created 2 duplicate comments in Planfix (id=58302327 and id=58302329).",
+      "implication": "Webhook proxy MUST implement local update_id deduplication and avoid blind retries on post-send response timeouts."
+    },
+    "synthetic_task_binding": {
+      "works_without_mtproto_in_group": true,
+      "works_with_direct_tg_webhook_arch2": true,
+      "works_with_proxy_webhook_arch3": true,
+      "requires_bound_employee_from_id": true,
+      "payload_template": {
+        "update_id": 990000001,
+        "message": {
+          "message_id": 900001,
+          "from": {
+            "id": 1000000010,
+            "is_bot": false,
+            "first_name": "Service",
+            "username": "service_employee",
+            "language_code": "en"
+          },
+          "chat": {
+            "id": -1001000000001,
+            "title": "Client Chat",
+            "type": "supergroup",
+            "is_forum": true
+          },
+          "date": 1797011451,
+          "message_thread_id": 38,
+          "is_topic_message": true,
+          "text": "/task 48",
+          "entities": [
+            {
+              "offset": 0,
+              "length": 5,
+              "type": "bot_command"
+            }
+          ]
+        }
+      },
+      "side_effect_in_telegram": "Planfix posts 'Chat has been successfully linked to the task[<id>] <task_name>' into topic via Bot API sendMessage. Planfix does NOT return that message_id in HTTP 200 response and Telegram never sends a bot updates about its own outgoing messages."
+    },
+    "topic_isolation_and_sync": {
+      "per_topic_independent_binding": true,
+      "non_telegram_author_reply_delivered": true,
+      "parent_task_internal_comment_leaked": false,
+      "hidden_comment_isHidden_true_leaked": false,
+      "comment_file_attachment_delivered": true,
+      "comment_edit_synced_to_telegram": true,
+      "client_auto_contact_match_by_telegram_id": true,
+      "comment_owner_contact_id_writable_via_rest": true
+    },
+    "planfix_rest_limitations_verified_live": {
+      "custom_field_attach_to_template": "POST /customfield/* creates field in global pool, but writing it to a task fails with code 6 (Custom field not permitted by id) until attached to template/object in Web UI.",
+      "user_creation_via_api": "POST /user/ returns error requiring Planfix support activation.",
+      "user_telegram_binding": "UserRequest has no telegram/telegramId write field; employee binding is Web UI only (Profile -> Subscriptions and notifications -> Telegram -> Subscribe -> Start).",
+      "scenarios_and_buttons": "Not manageable via REST API; Web UI only.",
+      "xml_api_legacy": "https://api.planfix.com/xml/ returns error 0012 without user token / auth.login + private_key; superseded by REST API v2.",
+      "mcp_auth": "https://mcp.planfix.com/mcp supports only authorization_code and refresh_token (no client_credentials)."
+    },
+    "telegram_bot_admin_defaults_recommended": {
+      "is_anonymous": false,
+      "can_manage_topics": true,
+      "can_invite_users": true,
+      "can_restrict_members": true,
+      "can_change_info": false,
+      "can_delete_messages": false,
+      "can_promote_members": false
+    },
+    "live_e2e_verified_2026_12_12": {
+      "workspace_list_method": "GET /rest/workspace/list (POST returns 405)",
+      "user_positions_method": "GET /rest/user/positions/",
+      "filter_9126_employee_telegram_id": true,
+      "filter_4234_contact_telegram_id_returns_soft_deleted": true,
+      "comment_list_filter_3000_other_range": true,
+      "idempotency_key_reuse_http_status": 409,
+      "file_upload_5_5mb_rest_accepted": true,
+      "file_from_url_blocks_planfix_domain_ssrf": true,
+      "file_from_url_external_domain_accepted": true,
+      "synthetic_notify_active_and_quote_on_http_200": true,
+      "onboarding_crm_safeguards_verified_live": [
+        "employee_telegram_id",
+        "telegram_id_already_assigned",
+        "contact_has_different_telegram_id",
+        "contact_is_company"
+      ]
+    }
+  }
+}

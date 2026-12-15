@@ -1,0 +1,15 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /customfield/datatag/4",
+  "data": {
+    "result": "success",
+    "customfields": [
+      {
+        "id": 9
+      },
+      {
+        "id": 17
+      }
+    ]
+  }
+}

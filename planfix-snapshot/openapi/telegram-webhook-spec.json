@@ -1,0 +1,222 @@
+{
+  "openapi_version": {
+    "version": "1.8.7",
+    "title": "Planfix REST API",
+    "description": "Documentation for Planfix REST API. <br> Generated <a href=\"https://root/restapidocs/swagger.json\">swagger.json</a>"
+  },
+  "paths": {
+    "/integration/telegram/bots/{botId}/webhook": {
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Update Telegram bot webhook settings",
+        "operationId": "post-integration-telegram-bot-webhook",
+        "description": "This method lets an account administrator configure the secret token used to verify Telegram webhook updates for a Telegram bot. Use it when the Telegram webhook is managed by an external server and updates are forwarded to Planfix. The secret token is saved in Planfix and is never returned in responses. Requires the SYSTEM_SETTINGS scope (34).",
+        "parameters": [
+          {
+            "name": "botId",
+            "in": "path",
+            "description": "Telegram bot identifier",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "example": 12345
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramWebhookSettingsRequest"
+              },
+              "examples": {
+                "example use externally managed webhook": {
+                  "value": {
+                    "secretToken": "qB4YuT_IzRRhNTz3y5B0Vzt23y24ddVM",
+                    "webhookManagedExternally": true
+                  }
+                },
+                "example update secret token": {
+                  "value": {
+                    "secretToken": "xkqI_zG2BkPFbjL9B08krPnUcN3p_1tF"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelegramWebhookSettingsResponse"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "result": "success",
+                      "botId": 12345,
+                      "webhookManagedExternally": true,
+                      "webhookSecretTokenConfigured": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseError"
+                },
+                "examples": {
+                  "example missing required parameter": {
+                    "value": {
+                      "result": "fail",
+                      "code": 40,
+                      "error": "secretToken or webhookManagedExternally is required"
+                    }
+                  },
+                  "example invalid secret token": {
+                    "value": {
+                      "result": "fail",
+                      "code": 41,
+                      "error": "secretToken must be 32-256 chars and contain only A-Z, a-z, 0-9, _ or -"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "result": "fail",
+                      "code": 6,
+                      "error": "Not permitted"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Telegram bot not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "result": "fail",
+                      "code": 41,
+                      "error": "Telegram bot not found by id - 12345"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "result": "fail",
+                      "code": 0,
+                      "error": "Rest API error"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "schemas": {
+    "TelegramWebhookSettingsRequest": {
+      "title": "TelegramWebhookSettingsRequest",
+      "type": "object",
+      "description": "Telegram bot webhook settings. At least one of secretToken or webhookManagedExternally is required.",
+      "anyOf": [
+        {
+          "required": [
+            "secretToken"
+          ]
+        },
+        {
+          "required": [
+            "webhookManagedExternally"
+          ]
+        }
+      ],
+      "properties": {
+        "secretToken": {
+          "description": "Secret token used by Telegram in the X-Telegram-Bot-Api-Secret-Token header. It must contain only A-Z, a-z, 0-9, underscore, or hyphen.",
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "example": "qB4YuT_IzRRhNTz3y5B0Vzt23y24ddVM"
+        },
+        "webhookManagedExternally": {
+          "description": "Whether Planfix should skip Telegram setWebhook calls for this bot because the webhook is managed by an external server.",
+          "type": "boolean",
+          "example": true
+        }
+      }
+    },
+    "TelegramWebhookSettingsResponse": {
+      "title": "TelegramWebhookSettingsResponse",
+      "type": "object",
+      "properties": {
+        "result": {
+          "description": "API result status.",
+          "type": "string",
+          "example": "success"
+        },
+        "botId": {
+          "description": "Telegram bot identifier.",
+          "type": "integer",
+          "format": "int64",
+          "example": 12345
+        },
+        "webhookManagedExternally": {
+          "description": "Whether Planfix skips Telegram setWebhook calls for this bot.",
+          "type": "boolean",
+          "example": true
+        },
+        "webhookSecretTokenConfigured": {
+          "description": "Whether a webhook secret token is configured for this bot. The token value is not returned.",
+          "type": "boolean",
+          "example": true
+        }
+      }
+    }
+  }
+}

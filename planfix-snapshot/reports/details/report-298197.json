@@ -1,0 +1,69 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /report/298197",
+  "data": {
+    "result": "success",
+    "repost": {
+      "id": 298197,
+      "name": "Tasks ignored by employees",
+      "fields": [
+        {
+          "id": 2137005,
+          "num": 0,
+          "name": "Employee",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2137007,
+          "num": 1,
+          "name": "Project",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2137009,
+          "num": 2,
+          "name": "Task",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2137011,
+          "num": 3,
+          "name": "Creation date",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2137013,
+          "num": 4,
+          "name": "Planned start",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2137015,
+          "num": 5,
+          "name": "Planned completion",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2137017,
+          "num": 6,
+          "name": "Actions",
+          "formula": "",
+          "hidden": true
+        },
+        {
+          "id": 2137019,
+          "num": 7,
+          "name": "Status of the task",
+          "formula": "",
+          "hidden": false
+        }
+      ]
+    }
+  }
+}

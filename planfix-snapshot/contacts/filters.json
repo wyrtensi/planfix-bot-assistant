@@ -1,0 +1,38 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /contact/filters",
+  "request": {},
+  "data": {
+    "result": "success",
+    "filters": [
+      {
+        "id": ":contact",
+        "name": "Contacts"
+      },
+      {
+        "id": ":company",
+        "name": "Companies"
+      },
+      {
+        "id": "753939",
+        "name": "I am the supervisor",
+        "owner": {
+          "id": "user:1",
+          "name": "Alex Operator"
+        }
+      },
+      {
+        "id": "753941",
+        "name": "With Planfix access",
+        "owner": {
+          "id": "user:1",
+          "name": "Alex Operator"
+        }
+      },
+      {
+        "id": ":deleted",
+        "name": "Recycle Bin"
+      }
+    ]
+  }
+}

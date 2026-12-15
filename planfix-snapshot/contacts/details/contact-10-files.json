@@ -1,0 +1,8 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /contact/10/files",
+  "data": {
+    "result": "success",
+    "files": []
+  }
+}

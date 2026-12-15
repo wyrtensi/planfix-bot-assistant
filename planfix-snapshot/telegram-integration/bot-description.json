@@ -1,0 +1,10 @@
+{
+  "http_status": 200,
+  "method": "getMyDescription",
+  "data": {
+    "ok": true,
+    "result": {
+      "description": ""
+    }
+  }
+}

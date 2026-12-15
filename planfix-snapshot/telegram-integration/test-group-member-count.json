@@ -1,0 +1,8 @@
+{
+  "http_status": 200,
+  "method": "getChatMemberCount",
+  "data": {
+    "ok": true,
+    "result": 2
+  }
+}

@@ -1,0 +1,98 @@
+# Example configuration for planfix-bot-assistant (Architecture 2 + official @planfix_bot mode).
+# Copy to config.yml (gitignored) and provide real tokens via environment variables.
+
+integration:
+  # "own_bot" (Architecture 2, default): direct Telegram -> Planfix webhook on your own bot,
+  #   Bot API for topics/invites/moderation, silent HTTP /task bind.
+  # "official_planfix_bot": compatibility mode for official @planfix_bot
+  #   (/task binding delegated to telegram-assistant MTProto bridge).
+  mode: own_bot
+  # When true in official_planfix_bot mode and telegram.bot_token is set, topics/invites
+  # still use Bot API while /task delegates to telegram-assistant.
+  # Set false to delegate topic creation/closing to telegram-assistant as well.
+  use_helper_bot_in_official_mode: true
+  auto_send_notify_active: false
+  auto_send_quote_on: false
+  default_topic_name_max_length: 64
+  # Optional background webhook drift monitor interval in seconds (0 = disabled).
+  webhook_monitor_interval_sec: 0
+  # When true, check-drift automatically re-runs sync-webhook on URL mismatch.
+  webhook_auto_heal: false
+
+http:
+  host: 127.0.0.1
+  port: 8090
+  bearer_token: "" # Or env: PFBOT_HTTP__BEARER_TOKEN
+
+storage:
+  sqlite_path: data/planfix_bot.db
+  # Retention window in days for expired/used onboarding tokens and processed update IDs.
+  retention_days: 30
+  # Optional background SQLite TTL cleanup interval in hours (0 = disabled).
+  cleanup_interval_hours: 0
+
+telegram:
+  api_base_url: https://api.telegram.org
+  bot_token: "" # Or env: PFBOT_TELEGRAM__BOT_TOKEN
+  bot_id: 0 # Optional explicit numeric bot ID (otherwise derived from bot_token prefix)
+  bot_username: ""
+  request_timeout_sec: 15.0
+  max_connections: 100
+  max_keepalive_connections: 20
+
+planfix:
+  account_base_url: https://your-account.planfix.com
+  rest_token: "" # Or env: PFBOT_PLANFIX__REST_TOKEN
+  webhook_secret_token: "" # 32..256 chars [A-Za-z0-9_-], or env: PFBOT_PLANFIX__WEBHOOK_SECRET_TOKEN
+  service_employee_telegram_id: 0 # Bound Planfix employee TG user ID for silent /task
+  service_employee_first_name: Service
+  service_employee_username: service_employee
+  service_employee_language_code: en
+  incoming_webhook_url: "" # Optional Planfix Incoming Webhook URL
+  incoming_webhook_token: "" # Optional Bearer/secret for Incoming Webhook
+  request_timeout_sec: 15.0
+  bind_timeout_sec: 3.0
+  # Safe retries for GET, /list, and Idempotency-Key requests on 429/502/503/504/connect errors.
+  max_retries: 2
+  directory_id: 0 # Optional Planfix Directory ID for group registry mirroring
+  directory_field_chat_id: 1 # Field ID in Directory for telegram_chat_id
+  directory_field_title: 2 # Field ID in Directory for group title
+  directory_field_binding_mode: 3 # Field ID in Directory for binding_mode
+  audit_datatag_id: 0 # Optional Planfix DataTag ID for audit events
+  audit_datatag_field_event: 1 # Field ID in DataTag for event name
+  audit_datatag_field_details: 2 # Field ID in DataTag for event details
+
+telegram_assistant:
+  enabled: false
+  base_url: http://127.0.0.1:8085 # Base URL of telegram-assistant HTTP API (/telegram/* is appended automatically)
+  bearer_token: "" # Or env: PFBOT_TELEGRAM_ASSISTANT__BEARER_TOKEN
+  account_id: "" # Optional X-Telegram-Account header for multi-account telegram-assistant
+  timeout_sec: 30.0
+
+onboarding_bot:
+  enabled: false
+  # "dm_start" (Option A: bot stays out of client groups, links via t.me/<bot>?start=<token>)
+  # "join_request" (Option B: bot is admin with can_invite_users, approves chat_join_request)
+  strategy: dm_start
+  # "explicit_contact" (requires contact_id) | "single_linked" (resolves unique person on lead_task_id)
+  # | "single_linked_or_create" (binds unique person or creates+links one when lead has 0 persons)
+  default_contact_mode: explicit_contact
+  # "off" | "if_available" (verifies phone via request_contact only if phone exists) | "required"
+  phone_check_mode: "off"
+  bot_token: "" # Separate bot token, or env: PFBOT_ONBOARDING_BOT__BOT_TOKEN
+  bot_username: ""
+  webhook_secret_token: "" # Or env: PFBOT_ONBOARDING_BOT__WEBHOOK_SECRET_TOKEN
+  public_webhook_url: "" # Public HTTPS URL, e.g. https://bot.example.com/webhook/onboarding-bot
+  require_phone_contact_check: false # Legacy alias for phone_check_mode=required when phone_check_mode is unset
+  default_language: ru # "ru" or "en" (overridable per link via lang)
+  messages: {} # Optional text overrides by key or key.<lang>, e.g. invite_ready_button.ru: "Открыть чат"
+  lead_contact_sources: [counterparty, participants, auditors]
+  new_contact_template_id: 0 # Optional Planfix person Contact template ID for single_linked_or_create
+  attach_created_contact_to_lead: true
+  strict_username_check: false # If true, rejects when contact already has a different @username
+  token_ttl_hours: 72
+  alert_chat_id: 0 # Optional Telegram chat ID for manager/operator alerts
+
+logging:
+  level: INFO
+  json_format: true

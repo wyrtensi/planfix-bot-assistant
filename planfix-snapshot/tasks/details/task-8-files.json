@@ -1,0 +1,8 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /task/8/files",
+  "data": {
+    "result": "success",
+    "files": []
+  }
+}

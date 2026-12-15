@@ -1,0 +1,10 @@
+{
+  "http_status": 200,
+  "method": "getMyShortDescription",
+  "data": {
+    "ok": true,
+    "result": {
+      "short_description": "Very confident \"person\""
+    }
+  }
+}

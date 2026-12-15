@@ -1,0 +1,125 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /customfield/type",
+  "data": {
+    "result": "success",
+    "customFieldTypes": [
+      {
+        "id": 0,
+        "name": "Short text"
+      },
+      {
+        "id": 1,
+        "name": "Number"
+      },
+      {
+        "id": 2,
+        "name": "Multi-line text"
+      },
+      {
+        "id": 3,
+        "name": "Date"
+      },
+      {
+        "id": 4,
+        "name": "Time"
+      },
+      {
+        "id": 5,
+        "name": "Date and time"
+      },
+      {
+        "id": 6,
+        "name": "Period of time"
+      },
+      {
+        "id": 7,
+        "name": "Checkbox"
+      },
+      {
+        "id": 8,
+        "name": "List"
+      },
+      {
+        "id": 9,
+        "name": "Directory entry"
+      },
+      {
+        "id": 10,
+        "name": "Contact"
+      },
+      {
+        "id": 11,
+        "name": "Employee"
+      },
+      {
+        "id": 12,
+        "name": "Counterparty"
+      },
+      {
+        "id": 13,
+        "name": "Group, employee, or contact"
+      },
+      {
+        "id": 14,
+        "name": "List of users"
+      },
+      {
+        "id": 15,
+        "name": "Set of directory values"
+      },
+      {
+        "id": 16,
+        "name": "Task"
+      },
+      {
+        "id": 17,
+        "name": "Task set"
+      },
+      {
+        "id": 20,
+        "name": "Set of values"
+      },
+      {
+        "id": 21,
+        "name": "Files"
+      },
+      {
+        "id": 22,
+        "name": "Project"
+      },
+      {
+        "id": 23,
+        "name": "Data tag summaries"
+      },
+      {
+        "id": 24,
+        "name": "Calculated field"
+      },
+      {
+        "id": 25,
+        "name": "Location"
+      },
+      {
+        "id": 26,
+        "name": "Subtask total"
+      },
+      {
+        "id": 27,
+        "name": "AI results field"
+      },
+      {
+        "id": 28,
+        "name": "Date with time frame"
+      },
+      {
+        "id": 29,
+        "name": "Totals field"
+      },
+      {
+        "id": 30,
+        "name": ""
+      }
+    ]
+  }
+}

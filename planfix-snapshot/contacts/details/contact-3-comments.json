@@ -1,0 +1,42 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /contact/3/comments/list",
+  "request": {
+    "offset": 0,
+    "pageSize": 100,
+    "fields": "id,sourceObjectId,sourceDataVersion,dateTime,type,fromType,description,task,project,contact,owner,isDeleted,isPinned,isHidden,isNotRead,recipients,reminders,dataTags,files,changeTaskStartDate,changeTaskExpectDate,changeStatus"
+  },
+  "data": {
+    "result": "success",
+    "comments": [
+      {
+        "id": 57185841,
+        "dateTime": {
+          "date": "22-10-2026",
+          "time": "11:28",
+          "datetime": "2026-10-22T11:28Z",
+          "dateTimeUtcSeconds": "2026-10-22T11:28:11+0000",
+          "dateTimeUtcWithSeconds": "2026-10-22T11:28:11+0000"
+        },
+        "type": "None",
+        "fromType": "None",
+        "contact": {
+          "id": "contact:3",
+          "name": "Planfix Support"
+        },
+        "owner": {
+          "id": "user:1",
+          "name": "Alex Operator"
+        },
+        "description": "",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": false,
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      }
+    ]
+  }
+}

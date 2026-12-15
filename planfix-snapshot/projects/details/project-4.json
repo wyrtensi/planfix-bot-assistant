@@ -1,0 +1,43 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /project/4?fields=id,name,description,status,owner,parent,template,group,counterparty,startDate,endDate,hiddenForEmployees,hiddenForClients,overdue,isCloseToDeadline,hasEndDate,assignees,auditors,clientManagers,isDeleted,customFieldData,files",
+  "data": {
+    "result": "success",
+    "project": {
+      "id": 4,
+      "name": "Planfix: Training and support",
+      "description": "",
+      "owner": {
+        "id": "user:1",
+        "name": "Alex Operator"
+      },
+      "status": {
+        "id": 2
+      },
+      "hiddenForEmployees": false,
+      "hiddenForClients": false,
+      "isDeleted": false,
+      "startDate": {
+        "date": "22-10-2026",
+        "time": "11:28",
+        "datetime": "2026-10-22T11:28Z",
+        "dateTimeUtcSeconds": "2026-10-22T11:28:11+0000",
+        "dateTimeUtcWithSeconds": "2026-10-22T11:28:11+0000"
+      },
+      "hasEndDate": false,
+      "overdue": false,
+      "assignees": {
+        "users": [],
+        "groups": []
+      },
+      "auditors": {
+        "users": [],
+        "groups": []
+      },
+      "clientManagers": {
+        "users": [],
+        "groups": []
+      }
+    }
+  }
+}

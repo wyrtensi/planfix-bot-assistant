@@ -1,0 +1,128 @@
+{
+  "protected_resource": {
+    "http_status": 200,
+    "data": {
+      "bearer_methods_supported": [
+        "header"
+      ],
+      "resource": "https://mcp.planfix.com/mcp",
+      "scopes_supported": [
+        "contact_readonly",
+        "contact_add",
+        "contact_update",
+        "task_readonly",
+        "task_add",
+        "task_update",
+        "project_readonly",
+        "project_add",
+        "project_update",
+        "user_readonly",
+        "comment_readonly",
+        "comment_add",
+        "comment_update",
+        "comment_delete",
+        "datatag_readonly",
+        "datatag_add",
+        "datatag_update",
+        "datatag_delete",
+        "file_readonly",
+        "file_add",
+        "directory_readonly",
+        "directory_entry_add",
+        "directory_entry_update",
+        "directory_delete",
+        "report_readonly",
+        "object_readonly",
+        "system_settings",
+        "common_metadata",
+        "planner_readonly",
+        "planner_manage",
+        "userinfo",
+        "openid",
+        "email"
+      ],
+      "authorization_servers": [
+        "https://auth.planfix.com"
+      ]
+    }
+  },
+  "authorization_server": {
+    "http_status": 200,
+    "data": {
+      "authorization_endpoint": "https://auth.planfix.com/oauth/authorize",
+      "issuer": "https://auth.planfix.com",
+      "revocation_endpoint": "https://auth.planfix.com/oauth/revoke",
+      "subject_types_supported": [
+        "public"
+      ],
+      "revocation_endpoint_auth_methods_supported": [
+        "none",
+        "client_secret_post",
+        "client_secret_basic"
+      ],
+      "code_challenge_methods_supported": [
+        "S256"
+      ],
+      "scopes_supported": [
+        "contact_readonly",
+        "contact_add",
+        "contact_update",
+        "task_readonly",
+        "task_add",
+        "task_update",
+        "project_readonly",
+        "project_add",
+        "project_update",
+        "user_readonly",
+        "comment_readonly",
+        "comment_add",
+        "comment_update",
+        "comment_delete",
+        "datatag_readonly",
+        "datatag_add",
+        "datatag_update",
+        "datatag_delete",
+        "file_readonly",
+        "file_add",
+        "directory_readonly",
+        "directory_entry_add",
+        "directory_entry_update",
+        "directory_delete",
+        "report_readonly",
+        "object_readonly",
+        "system_settings",
+        "common_metadata",
+        "planner_readonly",
+        "planner_manage",
+        "data_readonly",
+        "ui_readonly",
+        "ui_manage",
+        "userinfo",
+        "openid",
+        "email"
+      ],
+      "token_endpoint_auth_methods_supported": [
+        "none",
+        "client_secret_post",
+        "client_secret_basic"
+      ],
+      "authorization_response_iss_parameter_supported": true,
+      "client_id_metadata_document_supported": true,
+      "response_types_supported": [
+        "code"
+      ],
+      "claims_supported": [
+        "sub",
+        "email",
+        "email_verified"
+      ],
+      "grant_types_supported": [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "userinfo_endpoint": "https://auth.planfix.com/oauth/userinfo",
+      "registration_endpoint": "https://auth.planfix.com/oauth/register",
+      "token_endpoint": "https://auth.planfix.com/oauth/token"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /task/3/checklist/list",
+  "request": {
+    "offset": 0,
+    "pageSize": 100,
+    "fields": "id,name,status,parent,dateTime,assignees"
+  },
+  "data": {
+    "result": "success",
+    "items": []
+  }
+}

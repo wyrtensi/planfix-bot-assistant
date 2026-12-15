@@ -1,0 +1,137 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /task/11/comments/list",
+  "request": {
+    "offset": 0,
+    "pageSize": 100,
+    "fields": "id,sourceObjectId,sourceDataVersion,dateTime,type,fromType,description,task,project,contact,owner,isDeleted,isPinned,isHidden,isNotRead,recipients,reminders,dataTags,files,changeTaskStartDate,changeTaskExpectDate,changeStatus"
+  },
+  "data": {
+    "result": "success",
+    "comments": [
+      {
+        "id": 58127389,
+        "dateTime": {
+          "date": "02-12-2026",
+          "time": "04:54",
+          "datetime": "2026-12-02T04:54Z",
+          "dateTimeUtcSeconds": "2026-12-02T04:54:45+0000",
+          "dateTimeUtcWithSeconds": "2026-12-02T04:54:45+0000"
+        },
+        "type": "Comment",
+        "fromType": "Planfix",
+        "task": {
+          "id": 11,
+          "name": "Request trial"
+        },
+        "project": {
+          "id": 4,
+          "name": "Planfix: Training and support"
+        },
+        "owner": {
+          "id": "contact:6",
+          "name": "Support Team"
+        },
+        "description": "<p>Example support reply.</p>",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": false,
+        "recipients": {
+          "users": [
+            {
+              "id": "user:1",
+              "name": "Alex Operator"
+            }
+          ],
+          "groups": []
+        },
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      },
+      {
+        "id": 58122077,
+        "dateTime": {
+          "date": "01-12-2026",
+          "time": "20:12",
+          "datetime": "2026-12-01T20:12Z",
+          "dateTimeUtcSeconds": "2026-12-01T20:12:07+0000",
+          "dateTimeUtcWithSeconds": "2026-12-01T20:12:07+0000"
+        },
+        "type": "Comment",
+        "fromType": "Planfix",
+        "task": {
+          "id": 11,
+          "name": "Request trial"
+        },
+        "project": {
+          "id": 4,
+          "name": "Planfix: Training and support"
+        },
+        "owner": {
+          "id": "contact:5",
+          "name": "Support Team"
+        },
+        "description": "<p>We have received your request and will respond as soon as we can. Our support team is available weekdays from 8 AM to 5 PM CET, but we'll try to respond as quickly as possible.</p>",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": false,
+        "recipients": {
+          "users": [
+            {
+              "id": "user:1",
+              "name": "Alex Operator"
+            }
+          ],
+          "groups": []
+        },
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      },
+      {
+        "id": 58121795,
+        "dateTime": {
+          "date": "01-12-2026",
+          "time": "20:00",
+          "datetime": "2026-12-01T20:00Z",
+          "dateTimeUtcSeconds": "2026-12-01T20:00:18+0000",
+          "dateTimeUtcWithSeconds": "2026-12-01T20:00:18+0000"
+        },
+        "type": "None",
+        "fromType": "None",
+        "task": {
+          "id": 11,
+          "name": "Request trial"
+        },
+        "project": {
+          "id": 4,
+          "name": "Planfix: Training and support"
+        },
+        "owner": {
+          "id": "user:1",
+          "name": "Alex Operator"
+        },
+        "description": "<p>Example support request.</p>",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": false,
+        "recipients": {
+          "users": [
+            {
+              "id": "contact:3",
+              "name": "Planfix Support"
+            }
+          ],
+          "groups": []
+        },
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      }
+    ]
+  }
+}

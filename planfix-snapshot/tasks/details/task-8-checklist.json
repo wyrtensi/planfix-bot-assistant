@@ -1,0 +1,50 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /task/8/checklist/list",
+  "request": {
+    "offset": 0,
+    "pageSize": 100,
+    "fields": "id,name,status,parent,dateTime,assignees"
+  },
+  "data": {
+    "result": "success",
+    "items": [
+      {
+        "id": 9,
+        "name": "Take a brief, basic course on using Planfix: http://academy.planfix.com/course/day-one-with-planfix/start",
+        "parent": {
+          "id": 8
+        },
+        "status": {
+          "id": 3,
+          "name": "Completed"
+        },
+        "dateTime": {
+          "date": "22-10-2026",
+          "time": "11:28",
+          "datetime": "2026-10-22T11:28Z",
+          "dateTimeUtcSeconds": "2026-10-22T11:28:15+0000",
+          "dateTimeUtcWithSeconds": "2026-10-22T11:28:15+0000"
+        }
+      },
+      {
+        "id": 10,
+        "name": "Upload a profile picture or avatar: https://planfix.com/help/How_to_change_my_avatar%3F",
+        "parent": {
+          "id": 8
+        },
+        "status": {
+          "id": 3,
+          "name": "Completed"
+        },
+        "dateTime": {
+          "date": "22-10-2026",
+          "time": "11:28",
+          "datetime": "2026-10-22T11:28Z",
+          "dateTimeUtcSeconds": "2026-10-22T11:28:15+0000",
+          "dateTimeUtcWithSeconds": "2026-10-22T11:28:15+0000"
+        }
+      }
+    ]
+  }
+}

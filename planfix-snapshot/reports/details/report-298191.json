@@ -1,0 +1,62 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /report/298191",
+  "data": {
+    "result": "success",
+    "repost": {
+      "id": 298191,
+      "name": "Time spent by employees on their tasks",
+      "fields": [
+        {
+          "id": 2136967,
+          "num": 0,
+          "name": "Employee",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136969,
+          "num": 1,
+          "name": "Task",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136971,
+          "num": 2,
+          "name": "Project ",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136973,
+          "num": 3,
+          "name": "Status history. Status",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136975,
+          "num": 4,
+          "name": "+Time with status",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136977,
+          "num": 5,
+          "name": "Time until task acceptance in hours",
+          "formula": "If(D=\"New\";E;)",
+          "hidden": false
+        },
+        {
+          "id": 2136979,
+          "num": 6,
+          "name": "Task work time in hours",
+          "formula": "If(D=\"In progress\";E;)",
+          "hidden": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "http_status": 200,
+  "method": "getChat",
+  "data": {
+    "ok": true,
+    "result": {
+      "id": -1001000000001,
+      "title": "example client forum",
+      "is_forum": true,
+      "type": "supergroup",
+      "invite_link": "https://t.me/+exampleInviteToken01",
+      "has_visible_history": true,
+      "permissions": {
+        "can_send_messages": true,
+        "can_send_media_messages": true,
+        "can_send_audios": true,
+        "can_send_documents": true,
+        "can_send_photos": true,
+        "can_send_videos": true,
+        "can_send_video_notes": true,
+        "can_send_voice_notes": true,
+        "can_send_polls": true,
+        "can_send_other_messages": true,
+        "can_add_web_page_previews": true,
+        "can_react_to_messages": true,
+        "can_edit_tag": true,
+        "can_change_info": true,
+        "can_invite_users": true,
+        "can_pin_messages": true,
+        "can_manage_topics": true
+      },
+      "join_to_send_messages": true,
+      "join_by_request": true,
+      "guard_bot": {
+        "id": 1000000001,
+        "is_bot": true,
+        "first_name": "PlanfixBot",
+        "username": "example_planfix_bot"
+      },
+      "accepted_gift_types": {
+        "unlimited_gifts": false,
+        "limited_gifts": false,
+        "unique_gifts": false,
+        "premium_subscription": false,
+        "gifts_from_channels": false
+      },
+      "max_reaction_count": 11,
+      "accent_color_id": 0
+    }
+  }
+}

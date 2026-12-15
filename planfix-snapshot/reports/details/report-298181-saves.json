@@ -1,0 +1,12 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /report/298181/save/list",
+  "request": {
+    "offset": 0,
+    "pageSize": 50
+  },
+  "data": {
+    "result": "success",
+    "saves": []
+  }
+}

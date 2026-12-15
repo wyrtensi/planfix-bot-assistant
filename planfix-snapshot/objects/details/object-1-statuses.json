@@ -1,0 +1,27 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /object/1/statuses",
+  "data": {
+    "result": "success",
+    "statuses": [
+      {
+        "id": 0
+      },
+      {
+        "id": 1
+      },
+      {
+        "id": 2
+      },
+      {
+        "id": 6
+      },
+      {
+        "id": 3
+      },
+      {
+        "id": 4
+      }
+    ]
+  }
+}

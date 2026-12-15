@@ -1,0 +1,8 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /customfield/user?fields=id,name,names,type,objectType,groupId,directoryId,directoryFields,enumValues,mainValue",
+  "data": {
+    "result": "success",
+    "customfields": []
+  }
+}

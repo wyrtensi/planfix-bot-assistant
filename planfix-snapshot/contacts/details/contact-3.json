@@ -1,0 +1,50 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /contact/3?fields=id,template,name,midname,lastname,gender,description,address,site,email,additionalEmailAddresses,skype,telegramId,telegram,facebook,instagram,vk,position,group,isCompany,isDeleted,birthDate,createdDate,dateOfLastUpdate,supervisors,phones,companies,contacts,files,dataTags,customFieldData,sourceObjectId,sourceDataVersion",
+  "data": {
+    "result": "success",
+    "contact": {
+      "id": 3,
+      "template": {
+        "id": 1
+      },
+      "name": "Planfix Support",
+      "midname": "",
+      "lastname": "",
+      "gender": "NotDefined",
+      "description": "If you encounter an error or notice that Planfix tools are behaving strangely, please create a task describing the situation and assign it to this contact.\n\n Our account will receive the task and work with you on it. We may ask you for clarification if necessary, and you will be kept informed of task activity.",
+      "address": "",
+      "site": "",
+      "email": "support@planfix.com",
+      "additionalEmailAddresses": [],
+      "skype": "",
+      "telegramId": "",
+      "telegram": "",
+      "facebook": "",
+      "vk": "",
+      "instagram": "",
+      "isCompany": false,
+      "isDeleted": false,
+      "position": "",
+      "createdDate": {
+        "date": "22-10-2026",
+        "time": "11:28",
+        "datetime": "2026-10-22T11:28Z",
+        "dateTimeUtcSeconds": "2026-10-22T11:28:11+0000",
+        "dateTimeUtcWithSeconds": "2026-10-22T11:28:11+0000"
+      },
+      "dateOfLastUpdate": {
+        "date": "22-10-2026",
+        "time": "11:28",
+        "datetime": "2026-10-22T11:28Z",
+        "dateTimeUtcSeconds": "2026-10-22T11:28:11+0000",
+        "dateTimeUtcWithSeconds": "2026-10-22T11:28:11+0000"
+      },
+      "phones": [],
+      "companies": [],
+      "contacts": [],
+      "files": [],
+      "dataTags": []
+    }
+  }
+}

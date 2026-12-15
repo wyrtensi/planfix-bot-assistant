@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local config & runtime state
+config.yml
+config.local.yml
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
+data/
+secrets/
+*.log
+
+# IDE / OS / scratch
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.superpowers/
+agent-changes/

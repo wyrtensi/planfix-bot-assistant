@@ -1,0 +1,13 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /workspace/list",
+  "data": {
+    "result": "success",
+    "workspaces": [
+      {
+        "id": 30865,
+        "name": "Basic workspace"
+      }
+    ]
+  }
+}

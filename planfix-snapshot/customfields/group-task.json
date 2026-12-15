@@ -1,0 +1,8 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /customfield/group/task",
+  "data": {
+    "result": "success",
+    "customFieldSets": []
+  }
+}

@@ -1,0 +1,13 @@
+services:
+  planfix-bot-assistant:
+    build: .
+    container_name: planfix-bot-assistant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ./config.yml:/app/config.yml:ro
+      - ./data:/app/data
+    env_file:
+      - path: .env
+        required: false

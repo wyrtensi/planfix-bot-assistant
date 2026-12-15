@@ -1,0 +1,15 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /contact/templates",
+  "data": {
+    "result": "success",
+    "templates": [
+      {
+        "id": 1
+      },
+      {
+        "id": 2
+      }
+    ]
+  }
+}

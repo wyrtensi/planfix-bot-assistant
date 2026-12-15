@@ -1,0 +1,42 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /contact/10/comments/list",
+  "request": {
+    "offset": 0,
+    "pageSize": 100,
+    "fields": "id,sourceObjectId,sourceDataVersion,dateTime,type,fromType,description,task,project,contact,owner,isDeleted,isPinned,isHidden,isNotRead,recipients,reminders,dataTags,files,changeTaskStartDate,changeTaskExpectDate,changeStatus"
+  },
+  "data": {
+    "result": "success",
+    "comments": [
+      {
+        "id": 58296241,
+        "dateTime": {
+          "date": "11-12-2026",
+          "time": "14:00",
+          "datetime": "2026-12-11T14:00Z",
+          "dateTimeUtcSeconds": "2026-12-11T14:00:40+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T14:00:40+0000"
+        },
+        "type": "None",
+        "fromType": "None",
+        "contact": {
+          "id": "contact:10",
+          "name": "Sam Client"
+        },
+        "owner": {
+          "id": "user:1",
+          "name": "Alex Operator"
+        },
+        "description": "",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": false,
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      }
+    ]
+  }
+}

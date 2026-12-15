@@ -1,0 +1,72 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /object/1",
+  "data": {
+    "result": "success",
+    "object": {
+      "id": 1,
+      "name": "Standard",
+      "description": "",
+      "additionalDescriptionData": "",
+      "priority": "NotUrgent",
+      "status": {
+        "id": 1,
+        "name": "New",
+        "color": "#00b4b4",
+        "isActive": true,
+        "hasDeadline": true,
+        "isAppliedIndividually": false,
+        "texts": [
+          {
+            "lang": "Ru",
+            "name": "Новая"
+          },
+          {
+            "lang": "En",
+            "name": "New"
+          }
+        ]
+      },
+      "resultChecking": true,
+      "isSummary": false,
+      "isSequential": false,
+      "assigner": {
+        "id": "user:1",
+        "name": "Alex Operator"
+      },
+      "dateTime": {
+        "date": "22-10-2026",
+        "time": "11:28",
+        "datetime": "2026-10-22T11:28Z",
+        "dateTimeUtcSeconds": "2026-10-22T11:28:11+0000",
+        "dateTimeUtcWithSeconds": "2026-10-22T11:28:11+0000"
+      },
+      "hasStartDate": false,
+      "hasEndDate": false,
+      "hasStartTime": false,
+      "hasEndTime": false,
+      "dateOfLastUpdate": {
+        "date": "22-10-2026",
+        "time": "11:28",
+        "datetime": "2026-10-22T11:28Z",
+        "dateTimeUtcSeconds": "2026-10-22T11:28:11+0000",
+        "dateTimeUtcWithSeconds": "2026-10-22T11:28:11+0000"
+      },
+      "dateOfLastComment": {
+        "date": "22-10-2026",
+        "time": "11:28",
+        "datetime": "2026-10-22T11:28Z",
+        "dateTimeUtcSeconds": "2026-10-22T11:28:11+0000",
+        "dateTimeUtcWithSeconds": "2026-10-22T11:28:11+0000"
+      },
+      "duration": 0,
+      "durationUnit": "Day",
+      "durationType": "WorkerDays",
+      "inFavorites": false,
+      "isDeleted": false,
+      "customFieldData": [],
+      "files": [],
+      "dataTags": []
+    }
+  }
+}

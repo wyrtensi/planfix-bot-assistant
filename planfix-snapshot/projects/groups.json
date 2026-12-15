@@ -1,0 +1,8 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /project/groups",
+  "data": {
+    "result": "success",
+    "groups": []
+  }
+}

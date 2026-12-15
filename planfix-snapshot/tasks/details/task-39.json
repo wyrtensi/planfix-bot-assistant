@@ -1,0 +1,99 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /task/39?fields=id,name,description,priority,status,processId,resultChecking,type,assigner,parent,object,template,project,counterparty,dateTime,startDateTime,endDateTime,hasStartDate,hasEndDate,hasStartTime,hasEndTime,delayedTillDate,actualCompletionDate,dateOfLastUpdate,duration,durationUnit,durationType,overdue,closeToDeadLine,notAcceptedInTime,inFavorites,isSummary,isSequential,assignees,participants,auditors,recurrence,isDeleted,customFieldData,files,sourceObjectId,sourceDataVersion",
+  "data": {
+    "result": "success",
+    "task": {
+      "id": 39,
+      "name": "Sam Client - General",
+      "description": "Подзадача Chat, привязанная к ветке #General в группе example client forum.",
+      "priority": "NotUrgent",
+      "status": {
+        "id": 1,
+        "name": "New",
+        "color": "#00b4b4",
+        "isActive": true,
+        "hasDeadline": true,
+        "isAppliedIndividually": false,
+        "texts": [
+          {
+            "lang": "Ru",
+            "name": "Новая"
+          },
+          {
+            "lang": "En",
+            "name": "New"
+          }
+        ]
+      },
+      "processId": 70419,
+      "resultChecking": true,
+      "isSummary": false,
+      "isSequential": false,
+      "type": "Task",
+      "assigner": {
+        "id": "user:1",
+        "name": "Alex Operator"
+      },
+      "parent": {
+        "id": 36
+      },
+      "template": {
+        "id": 5
+      },
+      "object": {
+        "id": 1
+      },
+      "project": {
+        "id": 4
+      },
+      "counterparty": {
+        "id": "contact:10",
+        "name": "Sam Client"
+      },
+      "dateTime": {
+        "date": "11-12-2026",
+        "time": "14:00",
+        "datetime": "2026-12-11T14:00Z",
+        "dateTimeUtcSeconds": "2026-12-11T14:00:41+0000",
+        "dateTimeUtcWithSeconds": "2026-12-11T14:00:41+0000"
+      },
+      "delayedTillDate": {
+        "date": "22-10-2026",
+        "time": "11:28",
+        "datetime": "2026-10-22T11:28Z",
+        "dateTimeUtcSeconds": "2026-10-22T11:28:00+0000",
+        "dateTimeUtcWithSeconds": "2026-10-22T11:28:00+0000"
+      },
+      "hasStartDate": false,
+      "hasEndDate": false,
+      "hasStartTime": false,
+      "hasEndTime": false,
+      "dateOfLastUpdate": {
+        "date": "11-12-2026",
+        "time": "14:00",
+        "datetime": "2026-12-11T14:00Z",
+        "dateTimeUtcSeconds": "2026-12-11T14:00:41+0000",
+        "dateTimeUtcWithSeconds": "2026-12-11T14:00:41+0000"
+      },
+      "duration": 0,
+      "durationUnit": "Day",
+      "durationType": "WorkerDays",
+      "overdue": false,
+      "closeToDeadLine": false,
+      "notAcceptedInTime": false,
+      "inFavorites": false,
+      "assignees": {
+        "users": [
+          {
+            "id": "user:1",
+            "name": "Alex Operator"
+          }
+        ],
+        "groups": []
+      },
+      "isDeleted": false,
+      "files": []
+    }
+  }
+}

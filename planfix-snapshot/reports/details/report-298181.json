@@ -1,0 +1,55 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /report/298181",
+  "data": {
+    "result": "success",
+    "repost": {
+      "id": 298181,
+      "name": "Declined tasks",
+      "fields": [
+        {
+          "id": 2136913,
+          "num": 0,
+          "name": "Creation date",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136915,
+          "num": 1,
+          "name": "Project",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136917,
+          "num": 2,
+          "name": "Task name",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136919,
+          "num": 3,
+          "name": "Reason of declining",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136921,
+          "num": 4,
+          "name": "Current status",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136923,
+          "num": 5,
+          "name": "Who declined",
+          "formula": "",
+          "hidden": false
+        }
+      ]
+    }
+  }
+}

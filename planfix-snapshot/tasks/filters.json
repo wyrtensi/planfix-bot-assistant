@@ -1,0 +1,38 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /task/filters",
+  "request": {},
+  "data": {
+    "result": "success",
+    "filters": [
+      {
+        "id": "753937",
+        "name": "Employee workload",
+        "owner": {
+          "id": "user:1",
+          "name": "Alex Operator"
+        }
+      },
+      {
+        "id": ":all",
+        "name": "All"
+      },
+      {
+        "id": ":in",
+        "name": "Incoming"
+      },
+      {
+        "id": ":out",
+        "name": "Outgoing"
+      },
+      {
+        "id": ":audit",
+        "name": "Audited"
+      },
+      {
+        "id": ":deleted",
+        "name": "Recycle Bin"
+      }
+    ]
+  }
+}

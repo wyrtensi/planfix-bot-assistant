@@ -1,0 +1,20 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /userinfo",
+  "data": {
+    "sub": "example:user:1",
+    "account_name": "example_account",
+    "name": "Alex Operator",
+    "groups": [
+      {
+        "name": "All employees",
+        "id": 10001
+      }
+    ],
+    "id": "user:1",
+    "type": "user",
+    "login": "example_account",
+    "email": "operator@example.com",
+    "picture": "https://example.planfix.com/?action=getuserpic&id=100001&h=00000000000000000000000000000000"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /customfield/main",
+  "data": {
+    "result": "success",
+    "customfields": []
+  }
+}

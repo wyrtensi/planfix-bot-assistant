@@ -1,0 +1,12 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /file/2209017",
+  "data": {
+    "result": "success",
+    "file": {
+      "id": 2209017,
+      "size": 1,
+      "name": "example_outline.txt"
+    }
+  }
+}

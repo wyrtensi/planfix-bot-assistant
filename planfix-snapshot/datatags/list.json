@@ -1,0 +1,46 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /datatag/list",
+  "request": {
+    "offset": 0,
+    "pageSize": 100,
+    "fields": "id,name,group,fields"
+  },
+  "data": {
+    "result": "success",
+    "dataTags": [
+      {
+        "id": 4,
+        "name": "Planned work time",
+        "group": {
+          "id": 1,
+          "name": "Time management"
+        },
+        "fields": [
+          {
+            "id": 9,
+            "name": "Planned work time",
+            "names": {},
+            "type": 28,
+            "typeName": "Date with time frame",
+            "objectType": 4,
+            "options": [
+              {
+                "id": 7,
+                "name": "Consider the time zone"
+              }
+            ]
+          },
+          {
+            "id": 17,
+            "name": "Employee",
+            "names": {},
+            "type": 14,
+            "typeName": "List of users",
+            "objectType": 4
+          }
+        ]
+      }
+    ]
+  }
+}

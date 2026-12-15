@@ -1,0 +1,186 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /contact/list",
+  "request": {
+    "offset": 0,
+    "pageSize": 100,
+    "fields": "id,template,name,midname,lastname,gender,description,address,site,email,additionalEmailAddresses,skype,telegramId,telegram,facebook,instagram,vk,position,group,isCompany,isDeleted,birthDate,createdDate,dateOfLastUpdate,supervisors,phones,companies,contacts,files,dataTags,customFieldData,sourceObjectId,sourceDataVersion"
+  },
+  "data": {
+    "result": "success",
+    "contacts": [
+      {
+        "id": 3,
+        "template": {
+          "id": 1
+        },
+        "name": "Planfix Support",
+        "midname": "",
+        "lastname": "",
+        "gender": "NotDefined",
+        "description": "If you encounter an error or notice that Planfix tools are behaving strangely, please create a task describing the situation and assign it to this contact.\n\n Our account will receive the task and work with you on it. We may ask you for clarification if necessary, and you will be kept informed of task activity.",
+        "address": "",
+        "site": "",
+        "email": "support@planfix.com",
+        "additionalEmailAddresses": [],
+        "skype": "",
+        "telegramId": "",
+        "telegram": "",
+        "facebook": "",
+        "vk": "",
+        "instagram": "",
+        "isCompany": false,
+        "isDeleted": false,
+        "position": "",
+        "createdDate": {
+          "date": "22-10-2026",
+          "time": "11:28",
+          "datetime": "2026-10-22T11:28Z",
+          "dateTimeUtcSeconds": "2026-10-22T11:28:11+0000",
+          "dateTimeUtcWithSeconds": "2026-10-22T11:28:11+0000"
+        },
+        "dateOfLastUpdate": {
+          "date": "22-10-2026",
+          "time": "11:28",
+          "datetime": "2026-10-22T11:28Z",
+          "dateTimeUtcSeconds": "2026-10-22T11:28:11+0000",
+          "dateTimeUtcWithSeconds": "2026-10-22T11:28:11+0000"
+        },
+        "phones": [],
+        "companies": [],
+        "contacts": [],
+        "files": [],
+        "dataTags": []
+      },
+      {
+        "id": 8,
+        "template": {
+          "id": 1
+        },
+        "name": "[API-TEST] Client",
+        "midname": "",
+        "lastname": "",
+        "gender": "NotDefined",
+        "description": "",
+        "address": "",
+        "site": "",
+        "email": "",
+        "additionalEmailAddresses": [],
+        "skype": "",
+        "telegramId": "999000222",
+        "telegram": "https://t.me/updated_tg_user",
+        "facebook": "",
+        "vk": "",
+        "instagram": "",
+        "isCompany": false,
+        "isDeleted": true,
+        "position": "",
+        "createdDate": {
+          "date": "11-12-2026",
+          "time": "13:16",
+          "datetime": "2026-12-11T13:16Z",
+          "dateTimeUtcSeconds": "2026-12-11T13:16:56+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T13:16:56+0000"
+        },
+        "dateOfLastUpdate": {
+          "date": "11-12-2026",
+          "time": "13:17",
+          "datetime": "2026-12-11T13:17Z",
+          "dateTimeUtcSeconds": "2026-12-11T13:17:04+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T13:17:04+0000"
+        },
+        "phones": [],
+        "companies": [],
+        "contacts": [],
+        "files": [],
+        "dataTags": []
+      },
+      {
+        "id": 9,
+        "template": {
+          "id": 2
+        },
+        "name": "Sam",
+        "midname": "",
+        "lastname": "",
+        "gender": "NotDefined",
+        "description": "",
+        "address": "",
+        "site": "",
+        "email": "",
+        "additionalEmailAddresses": [],
+        "skype": "",
+        "telegramId": "888777666",
+        "telegram": "https://t.me/sam_client_alt",
+        "facebook": "",
+        "vk": "",
+        "instagram": "",
+        "isCompany": true,
+        "isDeleted": true,
+        "position": "",
+        "createdDate": {
+          "date": "11-12-2026",
+          "time": "13:53",
+          "datetime": "2026-12-11T13:53Z",
+          "dateTimeUtcSeconds": "2026-12-11T13:53:51+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T13:53:51+0000"
+        },
+        "dateOfLastUpdate": {
+          "date": "11-12-2026",
+          "time": "13:54",
+          "datetime": "2026-12-11T13:54Z",
+          "dateTimeUtcSeconds": "2026-12-11T13:54:30+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T13:54:30+0000"
+        },
+        "phones": [],
+        "companies": [],
+        "contacts": [],
+        "files": [],
+        "dataTags": []
+      },
+      {
+        "id": 10,
+        "template": {
+          "id": 1
+        },
+        "name": "Sam",
+        "midname": "",
+        "lastname": "Client",
+        "gender": "NotDefined",
+        "description": "",
+        "address": "",
+        "site": "",
+        "email": "",
+        "additionalEmailAddresses": [],
+        "skype": "",
+        "telegramId": "888777666",
+        "telegram": "https://t.me/sam_client_example",
+        "facebook": "",
+        "vk": "",
+        "instagram": "",
+        "isCompany": false,
+        "isDeleted": false,
+        "position": "",
+        "createdDate": {
+          "date": "11-12-2026",
+          "time": "14:00",
+          "datetime": "2026-12-11T14:00Z",
+          "dateTimeUtcSeconds": "2026-12-11T14:00:40+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T14:00:40+0000"
+        },
+        "dateOfLastUpdate": {
+          "date": "11-12-2026",
+          "time": "14:00",
+          "datetime": "2026-12-11T14:00Z",
+          "dateTimeUtcSeconds": "2026-12-11T14:00:40+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T14:00:40+0000"
+        },
+        "phones": [],
+        "companies": [],
+        "contacts": [],
+        "files": [],
+        "dataTags": []
+      }
+    ]
+  }
+}

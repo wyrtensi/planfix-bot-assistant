@@ -1,0 +1,99 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /task/8?fields=id,name,description,priority,status,processId,resultChecking,type,assigner,parent,object,template,project,counterparty,dateTime,startDateTime,endDateTime,hasStartDate,hasEndDate,hasStartTime,hasEndTime,delayedTillDate,actualCompletionDate,dateOfLastUpdate,duration,durationUnit,durationType,overdue,closeToDeadLine,notAcceptedInTime,inFavorites,isSummary,isSequential,assignees,participants,auditors,recurrence,isDeleted,customFieldData,files,sourceObjectId,sourceDataVersion",
+  "data": {
+    "result": "success",
+    "task": {
+      "id": 8,
+      "name": "Alex, let's get started!",
+      "description": "<p>To get started, please click \"Accept\" below this description to start the first task in Planfix. Once you have accepted, please follow the steps below:</p>\n<ul>\n <li>Review the information provided in each item of the checklist.</li>\n <li>After you have done the actions described in each item of the checklist, mark them with a check mark.</li>\n <li>Once you have completed all steps, change the task status to \"Completed.\"</li>\n</ul>\n<p>Your colleagues also receive a similar task to complete their training and start with Planfix.</p>\n<p>&nbsp;</p>\n<p>&nbsp;</p>\n<p style=\"font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-size-adjust: auto; -webkit-text-stroke-width: 0px; text-decoration: none; color: rgb(14, 16, 26); background-color: transparent; margin-top: 0pt; margin-bottom: 0pt\"><span style=\"color: rgb(14, 16, 26); background-color: transparent; margin-top: 0pt; margin-bottom: 0pt\">P.S.</span></p>\n<p style=\"font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-size-adjust: auto; -webkit-text-stroke-width: 0px; text-decoration: none; color: rgb(14, 16, 26); background-color: transparent; margin-top: 0pt; margin-bottom: 0pt\"><span style=\"color: rgb(14, 16, 26); background-color: transparent; margin-top: 0pt; margin-bottom: 0pt\">Please visit the following resources for more information about Planfix:</span></p>\n<ul>\n <li style=\"font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; text-align: start; text-transform: none; white-space: normal; word-spacing: 0px; text-size-adjust: auto; -webkit-text-stroke-width: 0px; text-decoration: none; color: rgb(14, 16, 26); background-color: transparent; margin-top: 0pt; margin-bottom: 0pt\"><a target=\"_blank\" href=\"https://planfix.com/academy/\">Planfix Academy</a></li>\n <li style=\"font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; text-align: start; text-transform: none; white-space: normal; word-spacing: 0px; text-size-adjust: auto; -webkit-text-stroke-width: 0px; text-decoration: none; color: rgb(14, 16, 26); background-color: transparent; margin-top: 0pt; margin-bottom: 0pt\"><a target=\"_blank\" href=\"https://planfix.com/help/Planfix\">Help and Instructions</a></li>\n <li style=\"font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; text-align: start; text-transform: none; white-space: normal; word-spacing: 0px; text-size-adjust: auto; -webkit-text-stroke-width: 0px; text-decoration: none; color: rgb(14, 16, 26); background-color: transparent; margin-top: 0pt; margin-bottom: 0pt\"><a target=\"_blank\" href=\"https://planfix.com/blog/\">Planfix Blog</a></li>\n</ul>\n<p style=\"font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-size-adjust: auto; -webkit-text-stroke-width: 0px; text-decoration: none; color: rgb(14, 16, 26); background-color: transparent; margin-top: 0pt; margin-bottom: 0pt\"><span style=\"color: rgb(14, 16, 26); background-color: transparent; margin-top: 0pt; margin-bottom: 0pt\">If you have any questions, don't hesitate to contact <a target=\"_blank\" href=\"https://planfix.com/support/\">Support</a>.</span></p>",
+      "priority": "NotUrgent",
+      "status": {
+        "id": 3,
+        "name": "Completed",
+        "color": "#85878E",
+        "isActive": false,
+        "hasDeadline": false,
+        "isAppliedIndividually": false,
+        "texts": [
+          {
+            "lang": "Ru",
+            "name": "Завершенная"
+          },
+          {
+            "lang": "En",
+            "name": "Completed"
+          }
+        ]
+      },
+      "processId": 70419,
+      "resultChecking": true,
+      "isSummary": false,
+      "isSequential": false,
+      "type": "Task",
+      "assigner": {
+        "id": "user:1",
+        "name": "Alex Operator"
+      },
+      "template": {
+        "id": 5
+      },
+      "object": {
+        "id": 1
+      },
+      "project": {
+        "id": 4
+      },
+      "dateTime": {
+        "date": "22-10-2026",
+        "time": "11:28",
+        "datetime": "2026-10-22T11:28Z",
+        "dateTimeUtcSeconds": "2026-10-22T11:28:15+0000",
+        "dateTimeUtcWithSeconds": "2026-10-22T11:28:15+0000"
+      },
+      "delayedTillDate": {
+        "date": "22-10-2026",
+        "time": "11:28",
+        "datetime": "2026-10-22T11:28Z",
+        "dateTimeUtcSeconds": "2026-10-22T11:28:00+0000",
+        "dateTimeUtcWithSeconds": "2026-10-22T11:28:00+0000"
+      },
+      "actualCompletionDate": {
+        "date": "01-12-2026",
+        "time": "20:04",
+        "datetime": "2026-12-01T20:04Z",
+        "dateTimeUtcSeconds": "2026-12-01T20:04:24+0000",
+        "dateTimeUtcWithSeconds": "2026-12-01T20:04:24+0000"
+      },
+      "hasStartDate": false,
+      "hasEndDate": false,
+      "hasStartTime": false,
+      "hasEndTime": false,
+      "dateOfLastUpdate": {
+        "date": "01-12-2026",
+        "time": "20:04",
+        "datetime": "2026-12-01T20:04Z",
+        "dateTimeUtcSeconds": "2026-12-01T20:04:24+0000",
+        "dateTimeUtcWithSeconds": "2026-12-01T20:04:24+0000"
+      },
+      "duration": 0,
+      "durationUnit": "Day",
+      "durationType": "WorkerDays",
+      "overdue": false,
+      "closeToDeadLine": false,
+      "notAcceptedInTime": false,
+      "inFavorites": false,
+      "assignees": {
+        "users": [
+          {
+            "id": "user:1",
+            "name": "Alex Operator"
+          }
+        ],
+        "groups": []
+      },
+      "isDeleted": false,
+      "files": []
+    }
+  }
+}

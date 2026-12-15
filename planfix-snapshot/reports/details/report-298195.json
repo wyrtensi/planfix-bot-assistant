@@ -1,0 +1,55 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /report/298195",
+  "data": {
+    "result": "success",
+    "repost": {
+      "id": 298195,
+      "name": "How fast do employees complete tasks?",
+      "fields": [
+        {
+          "id": 2136993,
+          "num": 0,
+          "name": "Employee",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136995,
+          "num": 1,
+          "name": "Task",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136997,
+          "num": 2,
+          "name": "Project",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136999,
+          "num": 3,
+          "name": "Task acceptance date",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2137001,
+          "num": 4,
+          "name": "Task completion date ",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2137003,
+          "num": 5,
+          "name": "Completion time, hour",
+          "formula": "(E-D)/60",
+          "hidden": false
+        }
+      ]
+    }
+  }
+}

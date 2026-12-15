@@ -1,0 +1,13 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /directory/list",
+  "request": {
+    "offset": 0,
+    "pageSize": 100,
+    "fields": "id,name,group,fields"
+  },
+  "data": {
+    "result": "success",
+    "directories": []
+  }
+}

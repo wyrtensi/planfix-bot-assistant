@@ -1,0 +1,253 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /task/45/comments/list",
+  "request": {
+    "offset": 0,
+    "pageSize": 100,
+    "fields": "id,sourceObjectId,sourceDataVersion,dateTime,type,fromType,description,task,project,contact,owner,isDeleted,isPinned,isHidden,isNotRead,recipients,reminders,dataTags,files,changeTaskStartDate,changeTaskExpectDate,changeStatus"
+  },
+  "data": {
+    "result": "success",
+    "comments": [
+      {
+        "id": 58297543,
+        "dateTime": {
+          "date": "11-12-2026",
+          "time": "15:08",
+          "datetime": "2026-12-11T15:08Z",
+          "dateTimeUtcSeconds": "2026-12-11T15:08:36+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T15:08:36+0000"
+        },
+        "type": "Comment",
+        "fromType": "Telegram",
+        "task": {
+          "id": 45,
+          "name": "Media coverage - Chat"
+        },
+        "project": {
+          "id": 4,
+          "name": "Planfix: Training and support"
+        },
+        "owner": {
+          "id": "user:1",
+          "name": "Alex Operator"
+        },
+        "description": "<blockquote>\n Got it, Sam! Passing the US launch note to the writer right now. (Updated: draft ready by Friday)\n</blockquote>whats that about",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": false,
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      },
+      {
+        "id": 58297441,
+        "dateTime": {
+          "date": "11-12-2026",
+          "time": "14:58",
+          "datetime": "2026-12-11T14:58Z",
+          "dateTimeUtcSeconds": "2026-12-11T14:58:58+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T14:58:58+0000"
+        },
+        "type": "Comment",
+        "fromType": "Telegram",
+        "task": {
+          "id": 45,
+          "name": "Media coverage - Chat"
+        },
+        "project": {
+          "id": 4,
+          "name": "Planfix: Training and support"
+        },
+        "owner": {
+          "id": "user:1",
+          "name": "Alex Operator"
+        },
+        "description": "nice to see its there",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": false,
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      },
+      {
+        "id": 58296299,
+        "dateTime": {
+          "date": "11-12-2026",
+          "time": "14:00",
+          "datetime": "2026-12-11T14:00Z",
+          "dateTimeUtcSeconds": "2026-12-11T14:00:53+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T14:00:53+0000"
+        },
+        "type": "Comment",
+        "fromType": "None",
+        "task": {
+          "id": 45,
+          "name": "Media coverage - Chat"
+        },
+        "project": {
+          "id": 4,
+          "name": "Planfix: Training and support"
+        },
+        "owner": {
+          "id": "user:1",
+          "name": "Alex Operator"
+        },
+        "description": "Got it, Sam! Passing the US launch note to the writer right now. (Updated: draft ready by Friday)",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": false,
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      },
+      {
+        "id": 58296295,
+        "dateTime": {
+          "date": "11-12-2026",
+          "time": "14:00",
+          "datetime": "2026-12-11T14:00Z",
+          "dateTimeUtcSeconds": "2026-12-11T14:00:49+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T14:00:49+0000"
+        },
+        "type": "Comment",
+        "fromType": "Telegram",
+        "task": {
+          "id": 45,
+          "name": "Media coverage - Chat"
+        },
+        "project": {
+          "id": 4,
+          "name": "Planfix: Training and support"
+        },
+        "owner": {
+          "id": "contact:10",
+          "name": "Sam Client"
+        },
+        "description": "Hi! Thanks for the outline — section 2 looks great, let's add one paragraph about our US launch.",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": true,
+        "isHidden": false,
+        "recipients": {
+          "users": [
+            {
+              "id": "user:1",
+              "name": "Alex Operator"
+            }
+          ],
+          "groups": []
+        },
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      },
+      {
+        "id": 58296283,
+        "dateTime": {
+          "date": "11-12-2026",
+          "time": "14:00",
+          "datetime": "2026-12-11T14:00Z",
+          "dateTimeUtcSeconds": "2026-12-11T14:00:48+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T14:00:48+0000"
+        },
+        "type": "Comment",
+        "fromType": "None",
+        "task": {
+          "id": 45,
+          "name": "Media coverage - Chat"
+        },
+        "project": {
+          "id": 4,
+          "name": "Planfix: Training and support"
+        },
+        "owner": {
+          "id": "user:1",
+          "name": "Alex Operator"
+        },
+        "description": "[СКРЫТЫЙ КОММЕНТАРИЙ ВНУТРИ CHAT] Внутренний скрытый комментарий менеджера. В Telegram это НЕ уйдёт.",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": true,
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      },
+      {
+        "id": 58296281,
+        "dateTime": {
+          "date": "11-12-2026",
+          "time": "14:00",
+          "datetime": "2026-12-11T14:00Z",
+          "dateTimeUtcSeconds": "2026-12-11T14:00:48+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T14:00:48+0000"
+        },
+        "type": "Comment",
+        "fromType": "None",
+        "task": {
+          "id": 45,
+          "name": "Media coverage - Chat"
+        },
+        "project": {
+          "id": 4,
+          "name": "Planfix: Training and support"
+        },
+        "owner": {
+          "id": "contact:3",
+          "name": "Planfix Support"
+        },
+        "description": "Hi Sam! I'm your author on the Example Topic publication (writing directly from Planfix, not in the Telegram group). Please review the attached outline!",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": false,
+        "dataTags": [],
+        "reminders": [],
+        "files": [
+          {
+            "id": 2209017,
+            "size": 1,
+            "name": "example_outline.txt"
+          }
+        ]
+      },
+      {
+        "id": 58296267,
+        "dateTime": {
+          "date": "11-12-2026",
+          "time": "14:00",
+          "datetime": "2026-12-11T14:00Z",
+          "dateTimeUtcSeconds": "2026-12-11T14:00:42+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T14:00:42+0000"
+        },
+        "type": "None",
+        "fromType": "None",
+        "task": {
+          "id": 45,
+          "name": "Media coverage - Chat"
+        },
+        "project": {
+          "id": 4,
+          "name": "Planfix: Training and support"
+        },
+        "owner": {
+          "id": "user:1",
+          "name": "Alex Operator"
+        },
+        "description": "Подзадача Chat для общения клиента, менеджера и автора по услуге Media coverage.",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": false,
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      }
+    ]
+  }
+}

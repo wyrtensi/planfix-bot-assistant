@@ -1,0 +1,38 @@
+# Example Caddy reverse proxy for planfix-bot-assistant.
+# Replace bot.example.com with your real domain before deploying.
+# Automatic HTTPS is required for the optional /webhook/onboarding-bot endpoint.
+
+bot.example.com {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	request_body {
+		max_size 1MB
+	}
+
+	@allowed {
+		path /healthz /readyz /webhook/onboarding-bot /api/v1/*
+	}
+
+	handle @allowed {
+		reverse_proxy planfix-bot-assistant:8090 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			health_uri /healthz
+			health_interval 30s
+			health_timeout 5s
+		}
+	}
+
+	handle {
+		respond "Not Found" 404
+	}
+}

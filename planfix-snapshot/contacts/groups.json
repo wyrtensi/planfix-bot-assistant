@@ -1,0 +1,24 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /contact/groups",
+  "data": {
+    "result": "success",
+    "groups": [
+      {
+        "id": 1
+      },
+      {
+        "id": 2
+      },
+      {
+        "id": 3
+      },
+      {
+        "id": 4
+      },
+      {
+        "id": 5
+      }
+    ]
+  }
+}

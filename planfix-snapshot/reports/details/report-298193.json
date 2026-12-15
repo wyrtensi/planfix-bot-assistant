@@ -1,0 +1,55 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /report/298193",
+  "data": {
+    "result": "success",
+    "repost": {
+      "id": 298193,
+      "name": "How fast do employees accept tasks?",
+      "fields": [
+        {
+          "id": 2136981,
+          "num": 0,
+          "name": "Employee",
+          "formula": "",
+          "hidden": true
+        },
+        {
+          "id": 2136983,
+          "num": 1,
+          "name": "Task",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136985,
+          "num": 2,
+          "name": "Project",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136987,
+          "num": 3,
+          "name": "Task creation date",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136989,
+          "num": 4,
+          "name": "Task acceptance date",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136991,
+          "num": 5,
+          "name": "Task reaction time, hour",
+          "formula": "(E-D)/60",
+          "hidden": false
+        }
+      ]
+    }
+  }
+}

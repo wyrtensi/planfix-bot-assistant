@@ -1,0 +1,79 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /task/3/comments/list",
+  "request": {
+    "offset": 0,
+    "pageSize": 100,
+    "fields": "id,sourceObjectId,sourceDataVersion,dateTime,type,fromType,description,task,project,contact,owner,isDeleted,isPinned,isHidden,isNotRead,recipients,reminders,dataTags,files,changeTaskStartDate,changeTaskExpectDate,changeStatus"
+  },
+  "data": {
+    "result": "success",
+    "comments": [
+      {
+        "id": 57185849,
+        "dateTime": {
+          "date": "22-10-2026",
+          "time": "11:28",
+          "datetime": "2026-10-22T11:28Z",
+          "dateTimeUtcSeconds": "2026-10-22T11:28:15+0000",
+          "dateTimeUtcWithSeconds": "2026-10-22T11:28:15+0000"
+        },
+        "type": "Comment",
+        "fromType": "None",
+        "task": {
+          "id": 3,
+          "name": "General chat"
+        },
+        "owner": {
+          "id": "user:2",
+          "name": "Planfix"
+        },
+        "description": "Discuss general company news and topics not related to work here: congratulations, free-time activities, preparing for company parties.<br><br>Connect a Telegram chat (if you have one) to this task so employees who don't use Planfix can join in the communication.<br><br><a href=\"https://planfix.com/help/How_to_link_the_Planfix_general_chat_to_Telegram\">Instructions</a>",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": true,
+        "recipients": {
+          "users": [
+            {
+              "id": "user:1",
+              "name": "Alex Operator"
+            }
+          ],
+          "groups": []
+        },
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      },
+      {
+        "id": 57185839,
+        "dateTime": {
+          "date": "22-10-2026",
+          "time": "11:28",
+          "datetime": "2026-10-22T11:28Z",
+          "dateTimeUtcSeconds": "2026-10-22T11:28:11+0000",
+          "dateTimeUtcWithSeconds": "2026-10-22T11:28:11+0000"
+        },
+        "type": "None",
+        "fromType": "None",
+        "task": {
+          "id": 3,
+          "name": "General chat"
+        },
+        "owner": {
+          "id": "user:2",
+          "name": "Planfix"
+        },
+        "description": "",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": false,
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      }
+    ]
+  }
+}

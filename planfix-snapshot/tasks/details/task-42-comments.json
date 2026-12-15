@@ -1,0 +1,78 @@
+{
+  "http_status": 200,
+  "endpoint": "POST /task/42/comments/list",
+  "request": {
+    "offset": 0,
+    "pageSize": 100,
+    "fields": "id,sourceObjectId,sourceDataVersion,dateTime,type,fromType,description,task,project,contact,owner,isDeleted,isPinned,isHidden,isNotRead,recipients,reminders,dataTags,files,changeTaskStartDate,changeTaskExpectDate,changeStatus"
+  },
+  "data": {
+    "result": "success",
+    "comments": [
+      {
+        "id": 58296279,
+        "dateTime": {
+          "date": "11-12-2026",
+          "time": "14:00",
+          "datetime": "2026-12-11T14:00Z",
+          "dateTimeUtcSeconds": "2026-12-11T14:00:47+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T14:00:47+0000"
+        },
+        "type": "Comment",
+        "fromType": "None",
+        "task": {
+          "id": 42,
+          "name": "Offer for media coverage - Example Topic"
+        },
+        "project": {
+          "id": 4,
+          "name": "Planfix: Training and support"
+        },
+        "owner": {
+          "id": "user:1",
+          "name": "Alex Operator"
+        },
+        "description": "[ВНУТРЕННЯЯ ЗАМЕТКА КОМАНДЫ] Внутренний комментарий команды. Это сообщение НЕ должно попасть в Telegram!",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": false,
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      },
+      {
+        "id": 58296259,
+        "dateTime": {
+          "date": "11-12-2026",
+          "time": "14:00",
+          "datetime": "2026-12-11T14:00Z",
+          "dateTimeUtcSeconds": "2026-12-11T14:00:42+0000",
+          "dateTimeUtcWithSeconds": "2026-12-11T14:00:42+0000"
+        },
+        "type": "None",
+        "fromType": "None",
+        "task": {
+          "id": 42,
+          "name": "Offer for media coverage - Example Topic"
+        },
+        "project": {
+          "id": 4,
+          "name": "Planfix: Training and support"
+        },
+        "owner": {
+          "id": "user:1",
+          "name": "Alex Operator"
+        },
+        "description": "Родительская задача услуги. Внутренние обсуждения здесь клиент НЕ видит.",
+        "isDeleted": false,
+        "isPinned": false,
+        "isNotRead": false,
+        "isHidden": false,
+        "dataTags": [],
+        "reminders": [],
+        "files": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /user/1?fields=id,name,midname,lastname,gender,isDeleted,birthDate,groups,role,login,email,secondaryEmails,telegramId,telegram,status,phones,customFieldData,languageCode,position",
+  "data": {
+    "result": "success",
+    "user": {
+      "id": 1,
+      "name": "Alex",
+      "midname": "",
+      "lastname": "Operator",
+      "gender": "NotDefined",
+      "isDeleted": false,
+      "groups": [
+        {
+          "id": 10001,
+          "name": "All employees"
+        }
+      ],
+      "role": "Admin",
+      "email": "operator@example.com",
+      "telegramId": "1000000010",
+      "telegram": "",
+      "secondaryEmails": [],
+      "status": "Active",
+      "position": {},
+      "phones": [],
+      "login": "example_account",
+      "languageCode": "En"
+    }
+  }
+}

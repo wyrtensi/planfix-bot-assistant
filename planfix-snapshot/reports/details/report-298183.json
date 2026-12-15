@@ -1,0 +1,41 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /report/298183",
+  "data": {
+    "result": "success",
+    "repost": {
+      "id": 298183,
+      "name": "Overdue tasks",
+      "fields": [
+        {
+          "id": 2136925,
+          "num": 0,
+          "name": "Employee",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136927,
+          "num": 1,
+          "name": "Project ",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136929,
+          "num": 2,
+          "name": "Task",
+          "formula": "",
+          "hidden": false
+        },
+        {
+          "id": 2136931,
+          "num": 3,
+          "name": "Number of overdue tasks",
+          "formula": "",
+          "hidden": false
+        }
+      ]
+    }
+  }
+}

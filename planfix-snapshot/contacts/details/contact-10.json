@@ -1,0 +1,50 @@
+{
+  "http_status": 200,
+  "endpoint": "GET /contact/10?fields=id,template,name,midname,lastname,gender,description,address,site,email,additionalEmailAddresses,skype,telegramId,telegram,facebook,instagram,vk,position,group,isCompany,isDeleted,birthDate,createdDate,dateOfLastUpdate,supervisors,phones,companies,contacts,files,dataTags,customFieldData,sourceObjectId,sourceDataVersion",
+  "data": {
+    "result": "success",
+    "contact": {
+      "id": 10,
+      "template": {
+        "id": 1
+      },
+      "name": "Sam",
+      "midname": "",
+      "lastname": "Client",
+      "gender": "NotDefined",
+      "description": "",
+      "address": "",
+      "site": "",
+      "email": "",
+      "additionalEmailAddresses": [],
+      "skype": "",
+      "telegramId": "888777666",
+      "telegram": "https://t.me/sam_client_example",
+      "facebook": "",
+      "vk": "",
+      "instagram": "",
+      "isCompany": false,
+      "isDeleted": false,
+      "position": "",
+      "createdDate": {
+        "date": "11-12-2026",
+        "time": "14:00",
+        "datetime": "2026-12-11T14:00Z",
+        "dateTimeUtcSeconds": "2026-12-11T14:00:40+0000",
+        "dateTimeUtcWithSeconds": "2026-12-11T14:00:40+0000"
+      },
+      "dateOfLastUpdate": {
+        "date": "11-12-2026",
+        "time": "14:00",
+        "datetime": "2026-12-11T14:00Z",
+        "dateTimeUtcSeconds": "2026-12-11T14:00:40+0000",
+        "dateTimeUtcWithSeconds": "2026-12-11T14:00:40+0000"
+      },
+      "phones": [],
+      "companies": [],
+      "contacts": [],
+      "files": [],
+      "dataTags": []
+    }
+  }
+}
