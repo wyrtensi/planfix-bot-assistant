@@ -654,7 +654,9 @@ async def test_positive_supergroup_chat_id_normalized_to_marked_bot_api_id(
         if request.url.path == "/telegram/groups":
             cid = next_raw["id"]
             next_raw["id"] += 1
-            return httpx.Response(200, json={"telegram_chat_id": cid, "invite_link": "https://t.me/+p"})
+            return httpx.Response(
+                200, json={"telegram_chat_id": cid, "invite_link": "https://t.me/+p"}
+            )
         if request.url.path == "/telegram/bots/add":
             bot_add_chat_ids.append(int(body["telegram_chat_id"]))
             return httpx.Response(200, json={"added": True, "promoted": True})
