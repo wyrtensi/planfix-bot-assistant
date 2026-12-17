@@ -31,6 +31,13 @@ from planfix_bot_assistant.storage.groups_repo import GroupsRepository
 log = get_logger(__name__)
 
 
+def normalize_supergroup_chat_id(raw_chat_id: int) -> int:
+    """Normalize bare positive MTProto supergroup IDs into Bot API -100... format."""
+    if raw_chat_id > 0:
+        return int(f"-100{raw_chat_id}")
+    return raw_chat_id
+
+
 class GroupProvisioningService:
     """Handles immediate supergroup creation, partial-failure safety, and 429 FIFO queue."""
 
@@ -228,7 +235,7 @@ class GroupProvisioningService:
                             last_error=self._safe_error(exc),
                         )
                     raise
-                chat_id = int(ast_res["telegram_chat_id"])
+                chat_id = normalize_supergroup_chat_id(int(ast_res["telegram_chat_id"]))
                 invite_link = ast_res.get("invite_link")
 
             # Step 2: Persist group immediately BEFORE add_bot/bind_general so partial failures
@@ -410,7 +417,7 @@ class GroupProvisioningService:
                             admins=req.admins,
                             invite_only=req.invite_only,
                         )
-                        chat_id = int(ast_res["telegram_chat_id"])
+                        chat_id = normalize_supergroup_chat_id(int(ast_res["telegram_chat_id"]))
                         invite_link = ast_res.get("invite_link")
                         await self._persist_group(
                             chat_id=chat_id,

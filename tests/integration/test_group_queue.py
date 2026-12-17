@@ -640,3 +640,97 @@ async def test_group_queue_background_worker_lifecycle(tmp_path: Path) -> None:
         finally:
             await container.shutdown()
             assert container.group_provisioning.is_running is False
+
+
+async def test_positive_supergroup_chat_id_normalized_to_marked_bot_api_id(
+    tmp_path: Path,
+) -> None:
+    pf_state = PlanfixMockState(snapshot_dir=SNAPSHOT_DIR)
+    bot_add_chat_ids: list[int] = []
+    next_raw = {"id": 5551234567}
+
+    def ast_handler(request: httpx.Request) -> httpx.Response:
+        body = orjson.loads(request.content) if request.content else {}
+        if request.url.path == "/telegram/groups":
+            cid = next_raw["id"]
+            next_raw["id"] += 1
+            return httpx.Response(200, json={"telegram_chat_id": cid, "invite_link": "https://t.me/+p"})
+        if request.url.path == "/telegram/bots/add":
+            bot_add_chat_ids.append(int(body["telegram_chat_id"]))
+            return httpx.Response(200, json={"added": True, "promoted": True})
+        return httpx.Response(200, json={})
+
+    cfg = AppConfig(
+        integration={"mode": IntegrationMode.OWN_BOT, "group_queue_poll_interval_sec": 0},
+        storage={"sqlite_path": str(tmp_path / "norm.db")},
+        telegram={
+            "bot_token": "1000000001:MAIN_BOT_TOKEN_123456789012345",
+            "bot_username": "helper_bot",
+        },
+        planfix={
+            "account_base_url": "https://example.planfix.com",
+            "rest_token": "test-rest-token",
+        },
+        telegram_assistant={"enabled": True, "base_url": "http://assistant"},
+    )
+    async with (
+        _make_tg_mock() as tg_http,
+        create_planfix_mock_client(pf_state) as pf_http,
+        httpx.AsyncClient(
+            transport=httpx.MockTransport(ast_handler), base_url="http://assistant"
+        ) as ast_http,
+    ):
+        container = ServiceContainer(
+            cfg,
+            telegram_client=TelegramClient(
+                bot_token=cfg.telegram.bot_token.get_secret_value(), http_client=tg_http
+            ),
+            planfix_client=PlanfixClient(
+                account_base_url=cfg.planfix.account_base_url,
+                rest_token="test-rest-token",
+                http_client=pf_http,
+            ),
+            assistant_client=TelegramAssistantClient(
+                base_url="http://assistant", http_client=ast_http
+            ),
+        )
+        await container.startup()
+        try:
+            # 1. Immediate create_group_via_assistant path
+            from planfix_bot_assistant.models.api import CreateGroupViaAssistantRequest
+
+            status_code, res = await container.group_provisioning.create_group_via_assistant(
+                CreateGroupViaAssistantRequest(
+                    title="Norm Immediate",
+                    lead_task_id=36,
+                    general_chat_task_id=39,
+                    external_ref="norm:imm",
+                    add_bot_as_admin=True,
+                    bind_general_topic=True,
+                )
+            )
+            assert status_code == 200
+            assert res["group"]["telegram_chat_id"] == -1005551234567
+            assert bot_add_chat_ids[0] == -1005551234567
+            assert (await container.groups_repo.get(-1005551234567)) is not None
+
+            # 2. Queued process_due_jobs path
+            await container.group_jobs_repo.upsert_or_get_by_ref(
+                job_id="grp_norm_q",
+                external_ref="norm:q",
+                status=GroupJobStatus.QUEUED,
+                payload={
+                    "title": "Norm Queued",
+                    "lead_task_id": 36,
+                    "general_chat_task_id": 39,
+                    "add_bot_as_admin": True,
+                    "bind_general_topic": True,
+                },
+                not_before=time.time() - 1,
+            )
+            summary = await container.group_provisioning.process_due_jobs()
+            assert summary["completed"] == 1
+            assert bot_add_chat_ids[1] == -1005551234568
+            assert (await container.groups_repo.get(-1005551234568)) is not None
+        finally:
+            await container.shutdown()
