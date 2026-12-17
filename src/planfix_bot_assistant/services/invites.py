@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import time
+
 from planfix_bot_assistant.clients.telegram.client import TelegramClient
-from planfix_bot_assistant.models.api import CreateInviteRequest
+from planfix_bot_assistant.models.api import CreateEmployeeInviteRequest, CreateInviteRequest
 from planfix_bot_assistant.models.domain import InviteRecord
 from planfix_bot_assistant.storage.invites_repo import InvitesRepository
 
@@ -33,6 +35,27 @@ class InvitesService:
                 contact_id=req.contact_id,
                 lead_task_id=req.lead_task_id,
                 role=req.role,
+            )
+        )
+
+    async def create_employee_invite(self, req: CreateEmployeeInviteRequest) -> InviteRecord:
+        """Create a short-lived invite link for an employee (role='employee', no join request)."""
+        clean_name = (req.employee_name or "").strip()
+        if req.employee_user_id is not None:
+            invite_name = f"employee:{req.employee_user_id}"[:32]
+        elif clean_name:
+            invite_name = f"employee:{clean_name}"[:32]
+        else:
+            invite_name = "employee"
+        return await self.create_invite(
+            CreateInviteRequest(
+                telegram_chat_id=req.telegram_chat_id,
+                name=invite_name,
+                member_limit=req.member_limit,
+                creates_join_request=False,
+                expire_date=int(time.time()) + req.expire_seconds,
+                lead_task_id=req.lead_task_id,
+                role="employee",
             )
         )
 

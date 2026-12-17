@@ -81,6 +81,19 @@ class TelegramBotAdminApi:
         result = await self._base.call("getMyCommands", {"scope": scope})
         return list(result) if isinstance(result, list) else []
 
+    async def delete_my_commands(
+        self,
+        *,
+        scope: dict[str, Any] | None = None,
+        language_code: str | None = None,
+    ) -> bool:
+        return bool(
+            await self._base.call(
+                "deleteMyCommands",
+                {"scope": scope, "language_code": language_code},
+            )
+        )
+
     async def set_my_default_administrator_rights(
         self,
         rights: dict[str, bool],

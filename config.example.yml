@@ -13,6 +13,8 @@ integration:
   use_helper_bot_in_official_mode: true
   auto_send_notify_active: false
   auto_send_quote_on: false
+  # Clear Telegram bot slash-command menu across scopes during sync-webhook so managers use Planfix buttons.
+  clear_bot_commands_on_sync: true
   default_topic_name_max_length: 64
   # Optional background webhook drift monitor interval in seconds (0 = disabled).
   webhook_monitor_interval_sec: 0
@@ -67,7 +69,7 @@ telegram_assistant:
   base_url: http://127.0.0.1:8085 # Base URL of telegram-assistant HTTP API (/telegram/* is appended automatically)
   bearer_token: "" # Or env: PFBOT_TELEGRAM_ASSISTANT__BEARER_TOKEN
   account_id: "" # Optional X-Telegram-Account header for multi-account telegram-assistant
-  timeout_sec: 30.0
+  timeout_sec: 60.0
 
 onboarding_bot:
   enabled: false

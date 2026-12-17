@@ -88,3 +88,11 @@ def maintenance_cleanup(
         config,
         lambda c: c.maintenance.cleanup_stale_state(retention_days=retention_days),
     )
+
+
+@mode_app.command("clear-bot-commands")
+def clear_bot_commands(
+    config: Path | None = typer.Option(None, "--config", "-c"),
+) -> None:
+    """Clear Telegram bot slash-command menu across default, group, and admin scopes."""
+    run_with_container(config, lambda c: c.webhook_sync.clear_bot_commands())

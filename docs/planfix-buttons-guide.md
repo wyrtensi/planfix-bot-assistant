@@ -16,6 +16,8 @@ pfbot mode sync-webhook --config config.yml
 pfbot mode status --config config.yml
 ```
 
+По умолчанию (`integration.clear_bot_commands_on_sync: true`) `sync-webhook` также вызывает Telegram `deleteMyCommands` для областей `default`, `all_group_chats` и `all_chat_administrators`. Это скрывает меню `/` команд в Telegram-чатах, чтобы менеджеры пользовались кнопками в Планфиксе, но не мешает прямому вебхуку Планфикса обрабатывать вручную введённый `/endtask` от привязанных сотрудников. Очистить меню команд отдельно можно через `POST /api/v1/mode/clear-bot-commands` или `pfbot mode clear-bot-commands --config config.yml`.
+
 5. Минимальные права бота-админа в клиентских супергруппах (проверяйте через `GET /api/v1/groups/{chat_id}/bot-rights`):
    - `is_anonymous: false`
    - `can_manage_topics: true`
@@ -86,6 +88,23 @@ POST https://<host>/api/v1/invites
 }
 ```
 
+### Выпустить ссылку-приглашение для сотрудника (`POST /api/v1/invites/employee`)
+
+```json
+POST https://<host>/api/v1/invites/employee
+{
+  "telegram_chat_id": -1001234567890,
+  "employee_user_id": 5550001,
+  "employee_name": "Иван Петров",
+  "expire_seconds": 86400,
+  "member_limit": 1,
+  "lead_task_id": 36
+}
+```
+
+- Выпускает прямую ссылку (`creates_join_request: false`, `role: "employee"`, имя вида `employee:<employee_user_id>` или `employee:<employee_name>`) со сроком действия `expire_seconds` (по умолчанию `86400` с).
+- Аналог через CLI: `pfbot invites create-employee --chat-id -1001234567890 --employee-user-id 5550001 --config config.yml`.
+
 ### Убрать уволенного менеджера из всех клиентских групп и модерировать группу
 
 ```json
@@ -154,18 +173,21 @@ POST https://<host>/api/v1/groups/register-batch
 - Ошибка зеркалирования в справочник Планфикса на одной записи изолируется в поле `failed` и не прерывает регистрацию остальных групп.
 - Аналог через CLI: `pfbot groups register-batch --file groups.json --config config.yml` (принимает JSON-массив `[...]` или объект `{"groups": [...]}`).
 
-### Проверка дрифта вебхука и очистка SQLite
+### Проверка дрифта вебхука, очистка меню команд и SQLite
 
 ```json
 POST https://<host>/api/v1/mode/check-drift
 { "auto_heal": true }
+
+POST https://<host>/api/v1/mode/clear-bot-commands
 
 POST https://<host>/api/v1/maintenance/cleanup
 { "retention_days": 30 }
 ```
 
 - В режиме `own_bot` `check-drift` сверяет `getWebhookInfo` с ожидаемым URL Планфикса, шлёт алерт при расхождении или `last_error_message` и при `auto_heal: true` автоматически пересинхронизирует вебхук. В режиме `official_planfix_bot` возвращает `{"skipped": true, "reason": "official_planfix_bot"}`.
-- Аналоги через CLI: `pfbot mode check-drift --auto-heal --config config.yml` и `pfbot mode cleanup --retention-days 30 --config config.yml`.
+- `POST /api/v1/mode/clear-bot-commands` (`pfbot mode clear-bot-commands --config config.yml`) принудительно очищает меню `/` команд через `deleteMyCommands` для областей `default`, `all_group_chats` и `all_chat_administrators`: меню команд в интерфейсе Telegram скрыто (менеджеры используют кнопки Планфикса), а прямой вебхук Планфикса продолжает обрабатывать вручную набранный `/endtask` от привязанных сотрудников.
+- Аналоги через CLI: `pfbot mode check-drift --auto-heal --config config.yml`, `pfbot mode clear-bot-commands --config config.yml` и `pfbot mode cleanup --retention-days 30 --config config.yml`.
 - Для регулярных запусков без внешнего cron можно задать `integration.webhook_monitor_interval_sec > 0` и `storage.cleanup_interval_hours > 0` в `config.yml`.
 - Для резервного копирования SQLite (WAL-safe) используйте `scripts/backup-sqlite.sh`; примеры reverse proxy с HTTPS лежат в `deploy/Caddyfile.example` и `deploy/nginx.conf.example`.
 
@@ -194,7 +216,9 @@ POST https://<host>/api/v1/maintenance/cleanup
   telegram_assistant:
     enabled: true
     base_url: http://127.0.0.1:8085
+    timeout_sec: 60.0
   ```
+- По умолчанию `telegram_assistant.timeout_sec` равен `60.0` с (операции MTProto вроде создания супергрупп могут занимать больше 30 с). При ответе `429` от `telegram-assistant` сервис пробрасывает HTTP `429` и заголовок `Retry-After`.
 - Или точечно на отдельные группы (смешанный переходный период): регистрируйте старую группу с `"binding_mode": "official_planfix_bot"`, а новые — с `"binding_mode": "own_bot_http"`.
 - В режиме `official_planfix_bot` вызов `POST /api/v1/topics` автоматически делегирует отправку `/task <chat_task_id>` в `telegram-assistant`.
 

@@ -7,7 +7,11 @@ from typing import Any
 from fastapi import APIRouter, Depends
 
 from planfix_bot_assistant.api.deps import get_container, require_bearer_auth
-from planfix_bot_assistant.models.api import CreateInviteRequest, RevokeInviteRequest
+from planfix_bot_assistant.models.api import (
+    CreateEmployeeInviteRequest,
+    CreateInviteRequest,
+    RevokeInviteRequest,
+)
 from planfix_bot_assistant.runtime.container import ServiceContainer
 
 router = APIRouter(
@@ -23,6 +27,15 @@ async def create_invite(
     container: ServiceContainer = Depends(get_container),
 ) -> dict[str, Any]:
     rec = await container.invites.create_invite(req)
+    return rec.model_dump(mode="json")
+
+
+@router.post("/employee")
+async def create_employee_invite(
+    req: CreateEmployeeInviteRequest,
+    container: ServiceContainer = Depends(get_container),
+) -> dict[str, Any]:
+    rec = await container.invites.create_employee_invite(req)
     return rec.model_dump(mode="json")
 
 

@@ -209,6 +209,13 @@ async def test_every_registered_fastapi_endpoint_is_exercised(tmp_path: Path) ->
                     "/api/v1/mode/check-drift",
                     json_body={"auto_heal": False},
                 )
+                clear_resp = await call(
+                    client,
+                    "POST",
+                    "/api/v1/mode/clear-bot-commands",
+                    "/api/v1/mode/clear-bot-commands",
+                )
+                assert clear_resp.json()["cleared"] is True
                 await call(
                     client,
                     "POST",
@@ -378,7 +385,7 @@ async def test_every_registered_fastapi_endpoint_is_exercised(tmp_path: Path) ->
                     json_body={"telegram_chat_id": -1001},
                 )
 
-                # 4. Invites (all 3 endpoints)
+                # 4. Invites (all 4 endpoints)
                 inv_resp = await call(
                     client,
                     "POST",
@@ -387,6 +394,20 @@ async def test_every_registered_fastapi_endpoint_is_exercised(tmp_path: Path) ->
                     json_body={"telegram_chat_id": -1001, "name": "client:10", "member_limit": 1},
                 )
                 inv_link = inv_resp.json()["invite_link"]
+                emp_inv_resp = await call(
+                    client,
+                    "POST",
+                    "/api/v1/invites/employee",
+                    "/api/v1/invites/employee",
+                    json_body={
+                        "telegram_chat_id": -1001,
+                        "employee_user_id": 555,
+                        "lead_task_id": 36,
+                    },
+                )
+                assert emp_inv_resp.json()["role"] == "employee"
+                assert emp_inv_resp.json()["name"] == "employee:555"
+                assert emp_inv_resp.json()["creates_join_request"] is False
                 await call(
                     client, "GET", "/api/v1/invites/{telegram_chat_id}", "/api/v1/invites/-1001"
                 )
@@ -525,7 +546,7 @@ async def test_every_registered_fastapi_endpoint_is_exercised(tmp_path: Path) ->
 
             uncovered = expected_routes - covered
             assert uncovered == set(), f"Uncovered HTTP routes: {sorted(uncovered)}"
-            assert len(expected_routes) == 42
+            assert len(expected_routes) == 44
         finally:
             await container.shutdown()
 

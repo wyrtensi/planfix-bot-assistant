@@ -17,6 +17,7 @@ from planfix_bot_assistant.errors import (
     ValidationError,
 )
 from planfix_bot_assistant.models.api import (
+    CreateEmployeeInviteRequest,
     CreateInviteRequest,
     CreateTopicRequest,
     OffboardUserRequest,
@@ -64,6 +65,7 @@ def _make_tg_mock() -> tuple[httpx.AsyncClient, dict[str, Any]]:
             "can_promote_members": False,
         },
         "invites": [],
+        "delete_commands_calls": [],
     }
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -111,6 +113,9 @@ def _make_tg_mock() -> tuple[httpx.AsyncClient, dict[str, Any]]:
         if method == "unbanChatMember":
             tg_state["unbanned"].append((data["chat_id"], data["user_id"]))
             return httpx.Response(200, json={"ok": True, "result": True})
+        if method == "deleteMyCommands":
+            tg_state["delete_commands_calls"].append(data)
+            return httpx.Response(200, json={"ok": True, "result": True})
         return httpx.Response(200, json={"ok": True, "result": True})
 
     return httpx.AsyncClient(
@@ -145,6 +150,12 @@ async def test_webhook_sync_own_bot_and_official_mode_guard(tmp_path: Path) -> N
         svc = WebhookSyncService(cfg, tg, pf, StateRepository(db))
         res = await svc.sync_direct_webhook(secret_token="b" * 32)
         assert res["synced"] is True
+        assert res["commands_cleared"]["cleared"] is True
+        assert tg_state["delete_commands_calls"] == [
+            {},
+            {"scope": {"type": "all_group_chats"}},
+            {"scope": {"type": "all_chat_administrators"}},
+        ]
         assert pf_state.expected_webhook_secret == "b" * 32
         assert tg_state["webhook_secret"] == "b" * 32
         assert tg_state["webhook_url"] == (
@@ -489,3 +500,118 @@ async def test_planfix_sync_uses_configured_directory_and_datatag_field_ids() ->
             {"field": {"id": 201}, "value": "topic_bound"},
             {"field": {"id": 202}, "value": "{'topic_id': 42}"},
         ]
+
+
+async def test_webhook_sync_clear_commands_opt_out_and_best_effort(tmp_path: Path) -> None:
+    db = Database(tmp_path / "cmd_clear.db")
+    await db.open()
+    pf_state = PlanfixMockState(snapshot_dir=SNAPSHOT_DIR, expected_webhook_secret="w" * 32)
+    seen_scopes: list[object] = []
+
+    def tg_handler(request: httpx.Request) -> httpx.Response:
+        method = request.url.path.rsplit("/", 1)[-1]
+        data = httpx.Response(200, content=request.read()).json() if request.content else {}
+        if method == "deleteMyCommands":
+            scope = data.get("scope")
+            seen_scopes.append(scope)
+            if isinstance(scope, dict) and scope.get("type") == "all_group_chats":
+                return httpx.Response(
+                    500, json={"ok": False, "error_code": 500, "description": "TG temp error"}
+                )
+            return httpx.Response(200, json={"ok": True, "result": True})
+        if method == "getWebhookInfo":
+            return httpx.Response(
+                200,
+                json={
+                    "ok": True,
+                    "result": {
+                        "url": "https://example.planfix.com/endpoints/telegram?botId=1000000001",
+                        "pending_update_count": 0,
+                    },
+                },
+            )
+        return httpx.Response(200, json={"ok": True, "result": True})
+
+    cfg = AppConfig(
+        integration={"mode": IntegrationMode.OWN_BOT, "clear_bot_commands_on_sync": False},
+        telegram={"bot_token": "1000000001:TEST_TOKEN_12345678901234567890"},
+        planfix={
+            "account_base_url": "https://example.planfix.com",
+            "rest_token": "test-rest-token",
+            "webhook_secret_token": "w" * 32,
+        },
+    )
+    async with (
+        httpx.AsyncClient(
+            transport=httpx.MockTransport(tg_handler), base_url="https://api.telegram.org"
+        ) as tg_http,
+        create_planfix_mock_client(pf_state) as pf_http,
+    ):
+        tg = TelegramClient(
+            bot_token=cfg.telegram.bot_token.get_secret_value(), http_client=tg_http
+        )
+        pf = PlanfixClient(
+            account_base_url=cfg.planfix.account_base_url,
+            rest_token="test-rest-token",
+            http_client=pf_http,
+        )
+        svc = WebhookSyncService(cfg, tg, pf, StateRepository(db))
+        res_no_clear = await svc.sync_direct_webhook(secret_token="w" * 32)
+        assert res_no_clear["synced"] is True
+        assert res_no_clear["commands_cleared"] is None
+        assert seen_scopes == []
+
+        # Manual best-effort clear continues even if one scope fails
+        res_manual = await svc.clear_bot_commands()
+        assert res_manual["cleared"] is False
+        assert res_manual["cleared_scopes"] == ["default", "all_chat_administrators"]
+        assert "all_group_chats" in res_manual["failed_scopes"]
+    await db.close()
+
+
+async def test_invites_service_create_employee_invite_variants(tmp_path: Path) -> None:
+    import time
+
+    db = Database(tmp_path / "emp_inv.db")
+    await db.open()
+    tg_http, tg_state = _make_tg_mock()
+    async with tg_http:
+        tg = TelegramClient(
+            bot_token="1000000001:TEST_TOKEN_12345678901234567890", http_client=tg_http
+        )
+        inv_svc = InvitesService(tg, InvitesRepository(db))
+
+        before = int(time.time())
+        by_id = await inv_svc.create_employee_invite(
+            CreateEmployeeInviteRequest(
+                telegram_chat_id=-1001,
+                employee_user_id=777001,
+                employee_name="Ignored Name",
+                expire_seconds=3600,
+                member_limit=2,
+                lead_task_id=42,
+            )
+        )
+        assert by_id.name == "employee:777001"
+        assert by_id.role == "employee"
+        assert by_id.creates_join_request is False
+        assert by_id.member_limit == 2
+        assert by_id.lead_task_id == 42
+        assert tg_state["invites"][-1]["expire_date"] >= before + 3600
+
+        by_name = await inv_svc.create_employee_invite(
+            CreateEmployeeInviteRequest(
+                telegram_chat_id=-1001,
+                employee_name="VeryLongEmployeeNameExceeding32Chars",
+            )
+        )
+        assert by_name.name == "employee:VeryLongEmployeeNameExc"
+        assert len(by_name.name) == 32
+        assert by_name.role == "employee"
+
+        fallback = await inv_svc.create_employee_invite(
+            CreateEmployeeInviteRequest(telegram_chat_id=-1001)
+        )
+        assert fallback.name == "employee"
+        assert fallback.role == "employee"
+    await db.close()

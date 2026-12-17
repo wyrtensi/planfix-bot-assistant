@@ -64,6 +64,13 @@ async def check_webhook_drift(
     return await container.maintenance.check_webhook_drift(auto_heal=req.auto_heal)
 
 
+@router.post("/api/v1/mode/clear-bot-commands", dependencies=[Depends(require_bearer_auth)])
+async def clear_bot_commands(
+    container: ServiceContainer = Depends(get_container),
+) -> dict[str, Any]:
+    return await container.webhook_sync.clear_bot_commands()
+
+
 @router.post("/api/v1/maintenance/cleanup", dependencies=[Depends(require_bearer_auth)])
 async def maintenance_cleanup(
     req: MaintenanceCleanupRequest = Body(default_factory=MaintenanceCleanupRequest),

@@ -18,7 +18,7 @@ from planfix_bot_assistant.errors import (
     UnsupportedModeError,
     ValidationError,
 )
-from planfix_bot_assistant.logging import get_logger
+from planfix_bot_assistant.logging import get_logger, redact_secrets
 from planfix_bot_assistant.models.domain import IntegrationMode, WebhookStateRecord
 from planfix_bot_assistant.storage.state_repo import StateRepository
 
@@ -116,6 +116,10 @@ class WebhookSyncService:
         # Keep in-memory secret synchronized so subsequent silent /task commands match Planfix
         self._cfg.planfix.webhook_secret_token = SecretStr(effective_secret)
 
+        commands_cleared: dict[str, Any] | None = None
+        if self._cfg.integration.clear_bot_commands_on_sync:
+            commands_cleared = await self.clear_bot_commands()
+
         now = datetime.now(UTC)
         await self._state_repo.save(
             WebhookStateRecord(
@@ -143,6 +147,39 @@ class WebhookSyncService:
             "bot_id": bot_id,
             "target_webhook_url": target_url,
             "planfix_webhook_managed_externally": pf_res.get("webhookManagedExternally", True),
+            "commands_cleared": commands_cleared,
+        }
+
+    async def clear_bot_commands(self) -> dict[str, Any]:
+        """Best-effort removal of bot slash-command menu across Telegram scopes."""
+        scopes: tuple[tuple[str, dict[str, Any] | None], ...] = (
+            ("default", None),
+            ("all_group_chats", {"type": "all_group_chats"}),
+            ("all_chat_administrators", {"type": "all_chat_administrators"}),
+        )
+        secrets_list = self._cfg.collect_secrets()
+        cleared_scopes: list[str] = []
+        failed_scopes: dict[str, str] = {}
+        for label, scope in scopes:
+            try:
+                ok = await self._tg.bot_admin.delete_my_commands(scope=scope)
+                if ok:
+                    cleared_scopes.append(label)
+                else:
+                    failed_scopes[label] = "deleteMyCommands returned false"
+            except Exception as exc:
+                safe_err = redact_secrets(str(exc), secrets_list)
+                log.warning("clear_bot_commands_scope_failed", scope=label, error=safe_err)
+                failed_scopes[label] = safe_err
+        log.info(
+            "bot_commands_cleared",
+            cleared_scopes=cleared_scopes,
+            failed_scopes=list(failed_scopes.keys()),
+        )
+        return {
+            "cleared": not failed_scopes and len(cleared_scopes) == len(scopes),
+            "cleared_scopes": cleared_scopes,
+            "failed_scopes": failed_scopes,
         }
 
     async def get_status(self) -> dict[str, Any]:

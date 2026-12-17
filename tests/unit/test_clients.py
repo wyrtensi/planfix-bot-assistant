@@ -395,3 +395,75 @@ async def test_planfix_client_safe_retries_and_non_idempotent_guards(
             )
         assert exc_raw.value.http_status == 503
         assert attempts["POST /endpoints/telegram"] == 1
+
+
+async def test_telegram_assistant_timeout_default_and_429_retry_after() -> None:
+    default_client = TelegramAssistantClient(base_url="http://assistant.local")
+    try:
+        assert default_client._client.timeout.read == 60.0
+    finally:
+        await default_client.close()
+
+    scenario = {"mode": "header"}
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        if scenario["mode"] == "header":
+            return httpx.Response(
+                429,
+                headers={"Retry-After": "17"},
+                json={"detail": "Flood wait from Telegram"},
+            )
+        if scenario["mode"] == "json":
+            return httpx.Response(
+                429,
+                json={"detail": "Too many requests", "retry_after_seconds": 33},
+            )
+        return httpx.Response(429, json={"detail": "Rate limited without hint"})
+
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(handler), base_url="http://assistant.local"
+    ) as raw:
+        bridge = TelegramAssistantClient(base_url="http://assistant.local", http_client=raw)
+
+        with pytest.raises(TelegramAssistantError) as exc_header:
+            await bridge.create_group(title="Rate Limited Group")
+        assert exc_header.value.http_status == 429
+        assert exc_header.value.retry_after_seconds == 17
+
+        scenario["mode"] = "json"
+        with pytest.raises(TelegramAssistantError) as exc_json:
+            await bridge.create_group(title="Rate Limited Group 2")
+        assert exc_json.value.http_status == 429
+        assert exc_json.value.retry_after_seconds == 33
+
+        scenario["mode"] = "none"
+        with pytest.raises(TelegramAssistantError) as exc_none:
+            await bridge.create_group(title="Rate Limited Group 3")
+        assert exc_none.value.http_status == 429
+        assert exc_none.value.retry_after_seconds is None
+
+
+async def test_telegram_bot_admin_delete_my_commands() -> None:
+    seen: list[tuple[str, dict[str, object]]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = orjson.loads(request.content) if request.content else {}
+        seen.append((request.url.path, body))
+        return httpx.Response(200, json={"ok": True, "result": True})
+
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(handler), base_url="https://api.telegram.org"
+    ) as raw:
+        tg = TelegramClient(bot_token="1000000001:TEST_TOKEN_1234567890", http_client=raw)
+        ok_default = await tg.bot_admin.delete_my_commands()
+        assert ok_default is True
+        assert seen[-1] == ("/bot1000000001:TEST_TOKEN_1234567890/deleteMyCommands", {})
+
+        ok_scoped = await tg.bot_admin.delete_my_commands(
+            scope={"type": "all_group_chats"}, language_code="ru"
+        )
+        assert ok_scoped is True
+        assert seen[-1] == (
+            "/bot1000000001:TEST_TOKEN_1234567890/deleteMyCommands",
+            {"scope": {"type": "all_group_chats"}, "language_code": "ru"},
+        )

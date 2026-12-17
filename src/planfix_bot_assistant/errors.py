@@ -92,8 +92,15 @@ class TelegramAssistantError(ExternalServiceError):
 
     error_code_str = "telegram_assistant_error"
 
-    def __init__(self, endpoint: str, http_status: int, description: str) -> None:
+    def __init__(
+        self,
+        endpoint: str,
+        http_status: int,
+        description: str,
+        retry_after_seconds: int | None = None,
+    ) -> None:
         self.endpoint = endpoint
         self.http_status = http_status
         self.description = description
+        self.retry_after_seconds = retry_after_seconds
         super().__init__(f"telegram-assistant {endpoint} failed ({http_status}): {description}")

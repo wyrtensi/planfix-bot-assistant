@@ -10,6 +10,7 @@ from planfix_bot_assistant.config import AppConfig, load_config
 from planfix_bot_assistant.errors import (
     PlanfixApiError,
     TelegramApiError,
+    TelegramAssistantError,
     UnsupportedModeError,
 )
 from planfix_bot_assistant.logging import configure_logging, get_logger, redact_secrets
@@ -143,3 +144,11 @@ def test_error_hierarchy_attributes() -> None:
     assert pf_err.error_code == 6
     mode_err = UnsupportedModeError("sync-webhook is unavailable in official_planfix_bot mode")
     assert "official_planfix_bot" in str(mode_err)
+    ast_err = TelegramAssistantError("/telegram/groups", 429, "Flood wait", retry_after_seconds=42)
+    assert ast_err.retry_after_seconds == 42
+
+
+def test_defaults_for_timeout_and_clear_bot_commands() -> None:
+    cfg = AppConfig()
+    assert cfg.telegram_assistant.timeout_sec == 60.0
+    assert cfg.integration.clear_bot_commands_on_sync is True

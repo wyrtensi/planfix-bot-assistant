@@ -37,6 +37,8 @@ uv run pfbot serve --config config.yml
 ## Эксплуатация и обслуживание
 
 - Массовая регистрация клиентских групп: `POST /api/v1/groups/register-batch` (до 500 записей с изоляцией ошибок зеркалирования в справочник) или CLI `pfbot groups register-batch --file groups.json --config config.yml`.
+- Отдельная одноразовая ссылка для подключения сотрудника в клиентскую группу: `POST /api/v1/invites/employee` или CLI `pfbot invites create-employee`.
+- Очистка меню slash-команд бота в Telegram (`deleteMyCommands` для default, групп и админов): выполняется автоматически при `sync-webhook` (`integration.clear_bot_commands_on_sync: true`, по умолчанию) или вручную через `POST /api/v1/mode/clear-bot-commands` / `pfbot mode clear-bot-commands`. Это убирает подсказки `/` в интерфейсе Telegram, чтобы менеджеры пользовались кнопками Планфикса, при этом прямой вебхук Планфикса по-прежнему обрабатывает вручную введённый `/endtask` от привязанных сотрудников.
 - Проверка дрифта вебхука Telegram: `POST /api/v1/mode/check-drift` (`{"auto_heal": true}`) или `pfbot mode check-drift --auto-heal --config config.yml`, либо фоновый интервал `integration.webhook_monitor_interval_sec`.
 - Очистка устаревших токенов онбординга и `processed_onboarding_updates`: `POST /api/v1/maintenance/cleanup` или `pfbot mode cleanup --retention-days 30 --config config.yml`, либо фоновый интервал `storage.cleanup_interval_hours`.
 - Безопасные ретраи Planfix REST (`planfix.max_retries`): автоматически повторяются только `GET`, `*/list` и запросы с `Idempotency-Key` (на `429` с учётом `Retry-After` до 30 с, `502`/`503`/`504`, `ConnectError`/`ConnectTimeout`); неидемпотентные мутации и `/endpoints/telegram` никогда не ретраятся.
@@ -62,7 +64,7 @@ uv run ruff format --check src tests
 | `planfix.service_employee_telegram_id` | Привязать 1 служебного сотрудника Планфикса (с английским именем) в **Профиль -> Подписки и уведомления -> Telegram -> Подписаться**. Его числовой TG ID получить через `@userinfobot` или `telegram-assistant whoami`. |
 | `PFBOT_HTTP__BEARER_TOKEN` | Сгенерировать случайный секрет и передавать его в заголовке `Authorization: Bearer ...` из кнопок/сценариев Планфикса. |
 | `PFBOT_ONBOARDING_BOT__WEBHOOK_SECRET_TOKEN` | Сгенерировать случайную строку `[A-Za-z0-9_-]`; после деплоя с HTTPS выполнить `pfbot onboarding sync-webhook --config config.yml`. |
-| `telegram_assistant.base_url`, `PFBOT_TELEGRAM_ASSISTANT__BEARER_TOKEN`, `account_id` | Адрес и `http_api.auth_token` запущенного HTTP API `telegram-assistant` (`http://127.0.0.1:8085`), плюс имя аккаунта (`X-Telegram-Account`) для мультиаккаунта. |
+| `telegram_assistant.base_url`, `PFBOT_TELEGRAM_ASSISTANT__BEARER_TOKEN`, `account_id` | Адрес и `http_api.auth_token` запущенного HTTP API `telegram-assistant` (`http://127.0.0.1:8085`, таймаут по умолчанию `telegram_assistant.timeout_sec: 60.0` с и проброс `429 Retry-After`), плюс имя аккаунта (`X-Telegram-Account`) для мультиаккаунта. |
 | `planfix.directory_id`, `audit_datatag_id`, `onboarding_bot.new_contact_template_id` | Опционально (`0` = выключено). ID берутся в Web UI Планфикса или через `POST /rest/directory/list`, `POST /rest/datatag/list`, `GET /rest/contact/templates`. |
 
 ## Документация и ссылки

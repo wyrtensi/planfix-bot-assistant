@@ -2,12 +2,59 @@
 
 from __future__ import annotations
 
+import math
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from typing import Any
 
 import httpx
 
 from planfix_bot_assistant.clients.http import create_http_client
 from planfix_bot_assistant.errors import TelegramAssistantError
+
+
+def _parse_positive_int_seconds(raw: Any) -> int | None:
+    if raw is None or isinstance(raw, bool):
+        return None
+    if isinstance(raw, (int, float)):
+        if not math.isfinite(raw):
+            return None
+        return max(0, math.ceil(raw))
+    if isinstance(raw, str):
+        text = raw.strip()
+        if not text:
+            return None
+        try:
+            val = float(text)
+            if math.isfinite(val):
+                return max(0, math.ceil(val))
+        except ValueError:
+            pass
+    return None
+
+
+def _extract_retry_after_seconds(resp: httpx.Response, parsed: dict[str, Any] | None) -> int | None:
+    header_val = resp.headers.get("Retry-After")
+    if header_val:
+        parsed_header = _parse_positive_int_seconds(header_val)
+        if parsed_header is not None:
+            return parsed_header
+        try:
+            dt = parsedate_to_datetime(header_val.strip())
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=UTC)
+            delta = (dt - datetime.now(UTC)).total_seconds()
+            return max(0, math.ceil(delta))
+        except Exception:
+            pass
+    if parsed is not None:
+        from_body = _parse_positive_int_seconds(parsed.get("retry_after_seconds"))
+        if from_body is not None:
+            return from_body
+        detail = parsed.get("detail")
+        if isinstance(detail, dict):
+            return _parse_positive_int_seconds(detail.get("retry_after_seconds"))
+    return None
 
 
 class TelegramAssistantClient:
@@ -19,7 +66,7 @@ class TelegramAssistantClient:
         base_url: str,
         bearer_token: str = "",
         account_id: str = "",
-        timeout_sec: float = 30.0,
+        timeout_sec: float = 60.0,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
@@ -59,13 +106,24 @@ class TelegramAssistantClient:
 
         if resp.status_code >= 400:
             detail = resp.text[:300]
+            parsed: dict[str, Any] | None = None
             try:
-                parsed = resp.json()
-                if isinstance(parsed, dict) and "detail" in parsed:
-                    detail = str(parsed["detail"])
+                raw_parsed = resp.json()
+                if isinstance(raw_parsed, dict):
+                    parsed = raw_parsed
+                    if "detail" in parsed:
+                        detail = str(parsed["detail"])
             except Exception:
-                pass
-            raise TelegramAssistantError(path, resp.status_code, detail)
+                parsed = None
+            retry_after_seconds = (
+                _extract_retry_after_seconds(resp, parsed) if resp.status_code == 429 else None
+            )
+            raise TelegramAssistantError(
+                path,
+                resp.status_code,
+                detail,
+                retry_after_seconds=retry_after_seconds,
+            )
 
         return dict(resp.json()) if resp.content else {}
 

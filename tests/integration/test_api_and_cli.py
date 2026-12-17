@@ -277,3 +277,91 @@ def test_cli_help_exposes_core_commands() -> None:
     assert res.exit_code == 0
     for cmd in ("serve", "mode", "groups", "topics", "invites", "onboarding"):
         assert cmd in res.output
+    assert "clear-bot-commands" in runner.invoke(cli_app, ["mode", "--help"]).output
+    assert "create-employee" in runner.invoke(cli_app, ["invites", "--help"]).output
+
+
+async def test_api_propagates_429_retry_after_from_telegram_assistant(tmp_path: Path) -> None:
+    pf_state = PlanfixMockState(snapshot_dir=SNAPSHOT_DIR)
+    upstream_mode = {"kind": "header"}
+
+    def ast_handler(_request: httpx.Request) -> httpx.Response:
+        if upstream_mode["kind"] == "header":
+            return httpx.Response(
+                429,
+                headers={"Retry-After": "25"},
+                json={"detail": "FloodWait 25s"},
+            )
+        if upstream_mode["kind"] == "json":
+            return httpx.Response(
+                429,
+                json={"detail": "FloodWait JSON", "retry_after_seconds": 19},
+            )
+        return httpx.Response(429, json={"detail": "FloodWait no retry hint"})
+
+    cfg = AppConfig(
+        http={"bearer_token": "api-secret-token"},
+        storage={"sqlite_path": str(tmp_path / "rl.db")},
+        telegram={"bot_token": "1000000001:MAIN_BOT_TOKEN_123456789012345"},
+        planfix={
+            "account_base_url": "https://example.planfix.com",
+            "rest_token": "test-rest-token",
+        },
+        telegram_assistant={"enabled": True, "base_url": "http://assistant"},
+    )
+    async with (
+        _make_mock_tg_http() as tg_http,
+        create_planfix_mock_client(pf_state) as pf_http,
+        httpx.AsyncClient(
+            transport=httpx.MockTransport(ast_handler), base_url="http://assistant"
+        ) as ast_http,
+    ):
+        container = ServiceContainer(
+            cfg,
+            telegram_client=TelegramClient(
+                bot_token=cfg.telegram.bot_token.get_secret_value(), http_client=tg_http
+            ),
+            planfix_client=PlanfixClient(
+                account_base_url=cfg.planfix.account_base_url,
+                rest_token="test-rest-token",
+                http_client=pf_http,
+            ),
+            assistant_client=TelegramAssistantClient(
+                base_url="http://assistant", http_client=ast_http
+            ),
+        )
+        await container.startup()
+        app = create_app(container)
+        headers = {"Authorization": "Bearer api-secret-token"}
+        try:
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+            ) as client:
+                r1 = await client.post(
+                    "/api/v1/groups/create-via-assistant",
+                    json={"title": "RL1", "lead_task_id": 36},
+                    headers=headers,
+                )
+                assert r1.status_code == 429
+                assert r1.headers.get("retry-after") == "25"
+                assert r1.json()["error"] == "telegram_assistant_error"
+
+                upstream_mode["kind"] = "json"
+                r2 = await client.post(
+                    "/api/v1/groups/create-via-assistant",
+                    json={"title": "RL2", "lead_task_id": 36},
+                    headers=headers,
+                )
+                assert r2.status_code == 429
+                assert r2.headers.get("retry-after") == "19"
+
+                upstream_mode["kind"] = "none"
+                r3 = await client.post(
+                    "/api/v1/groups/create-via-assistant",
+                    json={"title": "RL3", "lead_task_id": 36},
+                    headers=headers,
+                )
+                assert r3.status_code == 502
+                assert "retry-after" not in r3.headers
+        finally:
+            await container.shutdown()

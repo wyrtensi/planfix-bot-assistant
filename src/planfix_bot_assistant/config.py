@@ -25,6 +25,7 @@ class IntegrationSettings(BaseModel):
     use_helper_bot_in_official_mode: bool = True
     auto_send_notify_active: bool = False
     auto_send_quote_on: bool = False
+    clear_bot_commands_on_sync: bool = True
     default_topic_name_max_length: int = Field(default=64, ge=8, le=128)
     webhook_monitor_interval_sec: int = Field(default=0, ge=0)
     webhook_auto_heal: bool = False
@@ -106,7 +107,7 @@ class TelegramAssistantSettings(BaseModel):
     base_url: str = "http://127.0.0.1:8085"
     bearer_token: SecretStr = SecretStr("")
     account_id: str = ""
-    timeout_sec: float = Field(default=30.0, gt=0)
+    timeout_sec: float = Field(default=60.0, gt=0)
 
 
 class OnboardingBotSettings(BaseModel):

@@ -111,6 +111,15 @@ class CreateInviteRequest(BaseModel):
     role: str = "client"
 
 
+class CreateEmployeeInviteRequest(BaseModel):
+    telegram_chat_id: int
+    employee_user_id: int | None = None
+    employee_name: str | None = None
+    expire_seconds: int = Field(default=86400, ge=60, le=2592000)
+    member_limit: int = Field(default=1, ge=1, le=100)
+    lead_task_id: int | None = None
+
+
 class RevokeInviteRequest(BaseModel):
     telegram_chat_id: int
     invite_link: str
