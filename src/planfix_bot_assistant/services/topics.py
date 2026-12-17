@@ -17,7 +17,7 @@ from planfix_bot_assistant.errors import (
     UnsupportedModeError,
     ValidationError,
 )
-from planfix_bot_assistant.logging import get_logger
+from planfix_bot_assistant.logging import get_logger, redact_secrets
 from planfix_bot_assistant.models.api import (
     BindTopicRequest,
     CreateTopicRequest,
@@ -135,6 +135,7 @@ class TopicsService:
         )
         # /notify and /quote are best-effort follow-ups; never downgrade an already-bound /task
         warnings: list[str] = []
+        secrets_list = self._cfg.collect_secrets()
         if auto_notify_active:
             try:
                 await self._pf.integrations.send_synthetic_command(
@@ -142,7 +143,7 @@ class TopicsService:
                     **common,
                 )
             except PlanfixApiError as exc:
-                warnings.append(f"/notify active failed: {exc}")
+                warnings.append(redact_secrets(f"/notify active failed: {exc}", secrets_list))
         if auto_quote_on:
             try:
                 await self._pf.integrations.send_synthetic_command(
@@ -150,7 +151,7 @@ class TopicsService:
                     **common,
                 )
             except PlanfixApiError as exc:
-                warnings.append(f"/quote on failed: {exc}")
+                warnings.append(redact_secrets(f"/quote on failed: {exc}", secrets_list))
         return "; ".join(warnings) if warnings else None
 
     async def _execute_bind(
@@ -166,6 +167,7 @@ class TopicsService:
         if binding_mode == BindingMode.NONE:
             return TopicBindStatus.CREATED, False, None
 
+        secrets_list = self._cfg.collect_secrets()
         if binding_mode == BindingMode.OFFICIAL_PLANFIX_BOT:
             if self._assistant is None:
                 raise ConfigurationError(
@@ -180,7 +182,7 @@ class TopicsService:
                 )
                 return TopicBindStatus.BOUND, True, None
             except TelegramAssistantError as exc:
-                return TopicBindStatus.BIND_FAILED, False, str(exc)
+                return TopicBindStatus.BIND_FAILED, False, redact_secrets(str(exc), secrets_list)
 
         # Architecture 2: silent HTTP POST /endpoints/telegram?botId=<id>
         try:
@@ -200,7 +202,7 @@ class TopicsService:
                     "Topic created, but Planfix /endpoints/telegram timed out; "
                     "verify binding or call POST /api/v1/topics/{topic_id}/bind",
                 )
-            return TopicBindStatus.BIND_FAILED, False, str(exc)
+            return TopicBindStatus.BIND_FAILED, False, redact_secrets(str(exc), secrets_list)
 
     async def create_topic(self, req: CreateTopicRequest) -> CreateTopicResponse:
         if req.external_ref:

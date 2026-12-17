@@ -20,6 +20,8 @@ integration:
   webhook_monitor_interval_sec: 0
   # When true, check-drift automatically re-runs sync-webhook on URL mismatch.
   webhook_auto_heal: false
+  # Background poll interval in seconds for queued supergroup creations on 429 (0 = disabled).
+  group_queue_poll_interval_sec: 5.0
 
 http:
   host: 127.0.0.1

@@ -11,23 +11,24 @@ import httpx
 
 from planfix_bot_assistant.clients.http import create_http_client
 from planfix_bot_assistant.errors import TelegramAssistantError
+from planfix_bot_assistant.logging import redact_secrets
 
 
 def _parse_positive_int_seconds(raw: Any) -> int | None:
     if raw is None or isinstance(raw, bool):
         return None
     if isinstance(raw, (int, float)):
-        if not math.isfinite(raw):
+        if not math.isfinite(raw) or raw <= 0:
             return None
-        return max(0, math.ceil(raw))
+        return math.ceil(raw)
     if isinstance(raw, str):
         text = raw.strip()
         if not text:
             return None
         try:
             val = float(text)
-            if math.isfinite(val):
-                return max(0, math.ceil(val))
+            if math.isfinite(val) and val > 0:
+                return math.ceil(val)
         except ValueError:
             pass
     return None
@@ -44,16 +45,35 @@ def _extract_retry_after_seconds(resp: httpx.Response, parsed: dict[str, Any] | 
             if dt.tzinfo is None:
                 dt = dt.replace(tzinfo=UTC)
             delta = (dt - datetime.now(UTC)).total_seconds()
-            return max(0, math.ceil(delta))
+            if delta > 0:
+                return math.ceil(delta)
         except Exception:
             pass
     if parsed is not None:
-        from_body = _parse_positive_int_seconds(parsed.get("retry_after_seconds"))
-        if from_body is not None:
-            return from_body
+        for key in ("retry_after_seconds", "quarantine_seconds"):
+            from_body = _parse_positive_int_seconds(parsed.get(key))
+            if from_body is not None:
+                return from_body
         detail = parsed.get("detail")
         if isinstance(detail, dict):
-            return _parse_positive_int_seconds(detail.get("retry_after_seconds"))
+            for key in ("retry_after_seconds", "quarantine_seconds"):
+                from_detail = _parse_positive_int_seconds(detail.get(key))
+                if from_detail is not None:
+                    return from_detail
+    return None
+
+
+def _extract_upstream_error_code(parsed: dict[str, Any] | None) -> str | None:
+    if parsed is None:
+        return None
+    raw_err = parsed.get("error")
+    if isinstance(raw_err, str) and raw_err.strip():
+        return raw_err.strip()
+    detail = parsed.get("detail")
+    if isinstance(detail, dict):
+        detail_err = detail.get("error")
+        if isinstance(detail_err, str) and detail_err.strip():
+            return detail_err.strip()
     return None
 
 
@@ -67,11 +87,16 @@ class TelegramAssistantClient:
         bearer_token: str = "",
         account_id: str = "",
         timeout_sec: float = 60.0,
+        secrets: list[str] | tuple[str, ...] = (),
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._bearer_token = bearer_token
         self._account_id = account_id.strip()
+        combined_secrets = [s for s in secrets if s]
+        if bearer_token and bearer_token not in combined_secrets:
+            combined_secrets.append(bearer_token)
+        self._secrets = tuple(combined_secrets)
         self._owns_client = http_client is None
         self._client = http_client or create_http_client(
             base_url=self._base_url,
@@ -102,27 +127,33 @@ class TelegramAssistantClient:
         try:
             resp = await self._client.post(path, json=payload, headers=self._headers())
         except httpx.HTTPError as exc:
-            raise TelegramAssistantError(path, 503, str(exc)) from exc
+            safe_err = redact_secrets(str(exc), self._secrets)[:300]
+            raise TelegramAssistantError(path, 503, safe_err) from exc
 
         if resp.status_code >= 400:
-            detail = resp.text[:300]
+            raw_detail = resp.text
             parsed: dict[str, Any] | None = None
             try:
                 raw_parsed = resp.json()
                 if isinstance(raw_parsed, dict):
                     parsed = raw_parsed
                     if "detail" in parsed:
-                        detail = str(parsed["detail"])
+                        raw_detail = str(parsed["detail"])
             except Exception:
                 parsed = None
+            detail = redact_secrets(raw_detail, self._secrets)[:300]
             retry_after_seconds = (
-                _extract_retry_after_seconds(resp, parsed) if resp.status_code == 429 else None
+                _extract_retry_after_seconds(resp, parsed)
+                if resp.status_code in (429, 503)
+                else None
             )
+            upstream_error_code = _extract_upstream_error_code(parsed)
             raise TelegramAssistantError(
                 path,
                 resp.status_code,
                 detail,
                 retry_after_seconds=retry_after_seconds,
+                upstream_error_code=upstream_error_code,
             )
 
         return dict(resp.json()) if resp.content else {}
@@ -142,7 +173,8 @@ class TelegramAssistantClient:
         invite_only: bool | None = None,
         topics_layout: str | None = None,
     ) -> dict[str, Any]:
-        effective_skip_folder = (folder_name is None) if skip_folder is None else skip_folder
+        clean_folder = (folder_name or "").strip() or None
+        effective_skip_folder = (clean_folder is None) if skip_folder is None else skip_folder
         payload: dict[str, Any] = {
             "title": title,
             "enable_topics": enable_topics,
@@ -153,8 +185,8 @@ class TelegramAssistantClient:
             payload["external_ref"] = external_ref
         if about:
             payload["about"] = about
-        if folder_name:
-            payload["folder_name"] = folder_name
+        if clean_folder:
+            payload["folder_name"] = clean_folder
         if admins:
             payload["admins"] = list(admins)
         if reserve_admins is not None:
@@ -182,7 +214,7 @@ class TelegramAssistantClient:
         manage_call: bool = False,
         add_admins: bool = False,
         anonymous: bool = False,
-        other: bool = True,
+        other: bool = False,
         rank: str = "bot",
     ) -> dict[str, Any]:
         """Add a bot to a chat via telegram-assistant with least-privilege admin defaults."""

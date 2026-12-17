@@ -32,6 +32,7 @@ class InvitesService:
                 name=req.name,
                 member_limit=member_limit,
                 creates_join_request=req.creates_join_request,
+                expire_date=req.expire_date,
                 contact_id=req.contact_id,
                 lead_task_id=req.lead_task_id,
                 role=req.role,

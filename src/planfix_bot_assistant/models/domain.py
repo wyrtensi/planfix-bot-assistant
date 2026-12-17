@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -99,11 +100,38 @@ class InviteRecord(BaseModel):
     name: str | None = None
     member_limit: int | None = None
     creates_join_request: bool = False
+    expire_date: int | None = None
     contact_id: int | None = None
     lead_task_id: int | None = None
     role: str = "client"
     revoked: bool = False
     created_at: datetime | None = None
+
+
+class GroupJobStatus(StrEnum):
+    """Lifecycle status of a durable supergroup creation job."""
+
+    QUEUED = "queued"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class GroupCreationJobRecord(BaseModel):
+    job_id: str
+    external_ref: str
+    status: GroupJobStatus = GroupJobStatus.QUEUED
+    payload: dict[str, Any] = Field(default_factory=dict)
+    telegram_chat_id: int | None = None
+    invite_link: str | None = None
+    bot_added: bool = False
+    general_bound: bool = False
+    attempts: int = 0
+    max_attempts: int = 20
+    not_before: float = 0.0
+    last_error: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
 
 class OnboardingTokenRecord(BaseModel):

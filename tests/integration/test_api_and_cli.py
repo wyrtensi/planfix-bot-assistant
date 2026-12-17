@@ -297,6 +297,16 @@ async def test_api_propagates_429_retry_after_from_telegram_assistant(tmp_path: 
                 429,
                 json={"detail": "FloodWait JSON", "retry_after_seconds": 19},
             )
+        if upstream_mode["kind"] == "quarantine":
+            return httpx.Response(
+                503,
+                json={
+                    "detail": {
+                        "error": "account_quarantined",
+                        "quarantine_seconds": 600,
+                    }
+                },
+            )
         return httpx.Response(429, json={"detail": "FloodWait no retry hint"})
 
     cfg = AppConfig(
@@ -339,29 +349,41 @@ async def test_api_propagates_429_retry_after_from_telegram_assistant(tmp_path: 
             ) as client:
                 r1 = await client.post(
                     "/api/v1/groups/create-via-assistant",
-                    json={"title": "RL1", "lead_task_id": 36},
+                    json={"title": "RL1", "lead_task_id": 36, "queue_if_rate_limited": False},
                     headers=headers,
                 )
                 assert r1.status_code == 429
                 assert r1.headers.get("retry-after") == "25"
-                assert r1.json()["error"] == "telegram_assistant_error"
+                assert r1.json()["error"] == "rate_limited"
 
                 upstream_mode["kind"] = "json"
                 r2 = await client.post(
                     "/api/v1/groups/create-via-assistant",
-                    json={"title": "RL2", "lead_task_id": 36},
+                    json={"title": "RL2", "lead_task_id": 36, "queue_if_rate_limited": False},
                     headers=headers,
                 )
                 assert r2.status_code == 429
                 assert r2.headers.get("retry-after") == "19"
+                assert r2.json()["error"] == "rate_limited"
 
                 upstream_mode["kind"] = "none"
                 r3 = await client.post(
                     "/api/v1/groups/create-via-assistant",
-                    json={"title": "RL3", "lead_task_id": 36},
+                    json={"title": "RL3", "lead_task_id": 36, "queue_if_rate_limited": False},
                     headers=headers,
                 )
-                assert r3.status_code == 502
+                assert r3.status_code == 429
                 assert "retry-after" not in r3.headers
+                assert r3.json()["error"] == "rate_limited"
+
+                upstream_mode["kind"] = "quarantine"
+                r4 = await client.post(
+                    "/api/v1/groups/create-via-assistant",
+                    json={"title": "RL4", "lead_task_id": 36, "queue_if_rate_limited": False},
+                    headers=headers,
+                )
+                assert r4.status_code == 503
+                assert r4.headers.get("retry-after") == "600"
+                assert r4.json()["error"] == "account_quarantined"
         finally:
             await container.shutdown()

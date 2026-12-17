@@ -95,14 +95,13 @@ POST https://<host>/api/v1/invites/employee
 {
   "telegram_chat_id": -1001234567890,
   "employee_user_id": 5550001,
-  "employee_name": "Иван Петров",
   "expire_seconds": 86400,
   "member_limit": 1,
   "lead_task_id": 36
 }
 ```
 
-- Выпускает прямую ссылку (`creates_join_request: false`, `role: "employee"`, имя вида `employee:<employee_user_id>` или `employee:<employee_name>`) со сроком действия `expire_seconds` (по умолчанию `86400` с).
+- Выпускает прямую ссылку (`creates_join_request: false`, `role: "employee"`, имя вида `employee:<employee_user_id>` при `employee_user_id >= 1`, либо `employee:<employee_name>` если `employee_user_id` не передан) со сроком действия `expire_seconds` (по умолчанию `86400` с).
 - Аналог через CLI: `pfbot invites create-employee --chat-id -1001234567890 --employee-user-id 5550001 --config config.yml`.
 
 ### Убрать уволенного менеджера из всех клиентских групп и модерировать группу
@@ -218,7 +217,24 @@ POST https://<host>/api/v1/maintenance/cleanup
     base_url: http://127.0.0.1:8085
     timeout_sec: 60.0
   ```
-- По умолчанию `telegram_assistant.timeout_sec` равен `60.0` с (операции MTProto вроде создания супергрупп могут занимать больше 30 с). При ответе `429` от `telegram-assistant` сервис пробрасывает HTTP `429` и заголовок `Retry-After`.
+- По умолчанию `telegram_assistant.timeout_sec` равен `60.0` с (операции MTProto вроде создания супергрупп могут занимать больше 30 с).
+- **Очередь создания супергрупп при `429` (`queue_if_rate_limited: true`, по умолчанию):**
+  - При `429` от `telegram-assistant` сервис ставит задачу в долговечную SQLite-очередь и возвращает **`HTTP 202 Accepted`**:
+    ```json
+    {
+      "queued": true,
+      "job_id": "grp_a1b2c3d4e5f6",
+      "status": "queued",
+      "external_ref": "36",
+      "retry_after_seconds": 60,
+      "scheduled_for": "2026-12-17T20:00:00+00:00",
+      "telegram_chat_id": null
+    }
+    ```
+  - Повторный запрос с тем же `external_ref` (или `lead_task_id`, если `external_ref` не задан) идемпотентен и не создаёт дубль группы: пока задача в очереди — вернёт `202`, после завершения — `200` с `"replayed": true`.
+  - Фоновый воркер (`integration.group_queue_poll_interval_sec: 5.0`) последовательно довыполняет отложенные задачи (включая частичные сбои после создания чата без дублирования группы), при `notify_lead_on_complete: true` оставляет комментарий в задаче Лида и шлёт событие `group_created_from_queue`.
+  - Проверить очередь и статус задачи: `GET /api/v1/groups/jobs` (опциональный фильтр `?status=queued|running|completed|failed`) и `GET /api/v1/groups/jobs/{job_id}`.
+  - Если передать `"queue_if_rate_limited": false`, `429` (и `503 account_quarantined`) от `telegram-assistant` пробрасываются синхронно с исходным HTTP-кодом, `"error"` и заголовком `Retry-After` (при наличии).
 - Или точечно на отдельные группы (смешанный переходный период): регистрируйте старую группу с `"binding_mode": "official_planfix_bot"`, а новые — с `"binding_mode": "own_bot_http"`.
 - В режиме `official_planfix_bot` вызов `POST /api/v1/topics` автоматически делегирует отправку `/task <chat_task_id>` в `telegram-assistant`.
 

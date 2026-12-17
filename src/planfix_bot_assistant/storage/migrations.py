@@ -152,4 +152,29 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON onboarding_tokens (captured_telegram_id, status);
         """,
     ),
+    (
+        3,
+        """
+        ALTER TABLE invite_links ADD COLUMN expire_date INTEGER;
+
+        CREATE TABLE IF NOT EXISTS group_creation_jobs (
+            job_id TEXT PRIMARY KEY,
+            external_ref TEXT NOT NULL UNIQUE,
+            status TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            telegram_chat_id INTEGER,
+            invite_link TEXT,
+            bot_added INTEGER NOT NULL DEFAULT 0,
+            general_bound INTEGER NOT NULL DEFAULT 0,
+            attempts INTEGER NOT NULL DEFAULT 0,
+            max_attempts INTEGER NOT NULL DEFAULT 20,
+            not_before REAL NOT NULL,
+            last_error TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_group_creation_jobs_due
+            ON group_creation_jobs (status, not_before);
+        """,
+    ),
 ]

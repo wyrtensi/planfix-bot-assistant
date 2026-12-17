@@ -29,6 +29,7 @@ class IntegrationSettings(BaseModel):
     default_topic_name_max_length: int = Field(default=64, ge=8, le=128)
     webhook_monitor_interval_sec: int = Field(default=0, ge=0)
     webhook_auto_heal: bool = False
+    group_queue_poll_interval_sec: float = Field(default=5.0, ge=0)
 
 
 class HttpSettings(BaseModel):

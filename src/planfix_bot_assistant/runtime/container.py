@@ -9,6 +9,7 @@ from planfix_bot_assistant.config import AppConfig
 from planfix_bot_assistant.logging import configure_logging
 from planfix_bot_assistant.services.alerter import AlerterService
 from planfix_bot_assistant.services.analytics import AnalyticsService
+from planfix_bot_assistant.services.group_provisioning import GroupProvisioningService
 from planfix_bot_assistant.services.invites import InvitesService
 from planfix_bot_assistant.services.maintenance import MaintenanceService
 from planfix_bot_assistant.services.messages import MessagesService
@@ -19,6 +20,7 @@ from planfix_bot_assistant.services.planfix_sync import PlanfixSyncService
 from planfix_bot_assistant.services.topics import TopicsService
 from planfix_bot_assistant.services.webhook_sync import WebhookSyncService
 from planfix_bot_assistant.storage.database import Database
+from planfix_bot_assistant.storage.group_jobs_repo import GroupJobsRepository
 from planfix_bot_assistant.storage.groups_repo import GroupsRepository
 from planfix_bot_assistant.storage.invites_repo import InvitesRepository
 from planfix_bot_assistant.storage.onboarding_repo import OnboardingRepository
@@ -41,6 +43,7 @@ class ServiceContainer:
         self.config = config
         self.db = Database(config.storage.sqlite_path)
         self.groups_repo = GroupsRepository(self.db)
+        self.group_jobs_repo = GroupJobsRepository(self.db)
         self.topics_repo = TopicsRepository(self.db)
         self.invites_repo = InvitesRepository(self.db)
         self.onboarding_repo = OnboardingRepository(self.db)
@@ -64,6 +67,7 @@ class ServiceContainer:
                 bearer_token=config.telegram_assistant.bearer_token.get_secret_value(),
                 account_id=config.telegram_assistant.account_id,
                 timeout_sec=config.telegram_assistant.timeout_sec,
+                secrets=config.collect_secrets(),
             )
 
         self.onboarding_telegram: TelegramClient | None = onboarding_telegram_client
@@ -100,6 +104,17 @@ class ServiceContainer:
         self.messages = MessagesService(self.telegram)
         self.planfix_sync = PlanfixSyncService(config, self.planfix)
         self.analytics = AnalyticsService(self.planfix)
+        self.group_provisioning = GroupProvisioningService(
+            config,
+            self.telegram,
+            self.planfix,
+            self.groups_repo,
+            self.topics,
+            self.group_jobs_repo,
+            self.planfix_sync,
+            self.alerter,
+            assistant=self.assistant,
+        )
         self.onboarding_bot: OnboardingBotService | None = None
         if config.onboarding_bot.enabled and self.onboarding_telegram is not None:
             self.onboarding_bot = OnboardingBotService(
@@ -119,9 +134,12 @@ class ServiceContainer:
             secrets=self.config.collect_secrets(),
         )
         await self.db.open()
+        await self.group_jobs_repo.requeue_stale_running()
         self.maintenance.start()
+        self.group_provisioning.start()
 
     async def shutdown(self) -> None:
+        await self.group_provisioning.stop()
         await self.maintenance.stop()
         await self.telegram.close()
         await self.planfix.close()

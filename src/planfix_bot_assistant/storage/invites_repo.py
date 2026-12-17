@@ -21,6 +21,7 @@ class InvitesRepository:
             name=row["name"],
             member_limit=row["member_limit"],
             creates_join_request=bool(row["creates_join_request"]),
+            expire_date=row["expire_date"],
             contact_id=row["contact_id"],
             lead_task_id=row["lead_task_id"],
             role=str(row["role"]),
@@ -34,10 +35,10 @@ class InvitesRepository:
             """
             INSERT INTO invite_links (
                 telegram_chat_id, invite_link, name, member_limit,
-                creates_join_request, contact_id, lead_task_id, role,
+                creates_join_request, expire_date, contact_id, lead_task_id, role,
                 revoked, created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
             """,
             (
                 record.telegram_chat_id,
@@ -45,6 +46,7 @@ class InvitesRepository:
                 record.name,
                 record.member_limit,
                 int(record.creates_join_request),
+                record.expire_date,
                 record.contact_id,
                 record.lead_task_id,
                 record.role,

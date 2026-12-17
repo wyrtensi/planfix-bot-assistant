@@ -108,7 +108,7 @@ class WebhookSyncService:
                     bot_id=bot_id,
                     target_webhook_url=target_url,
                     webhook_managed_externally=True,
-                    last_error=str(exc),
+                    last_error=redact_secrets(str(exc), self._cfg.collect_secrets()),
                 )
             )
             raise
@@ -152,6 +152,16 @@ class WebhookSyncService:
 
     async def clear_bot_commands(self) -> dict[str, Any]:
         """Best-effort removal of bot slash-command menu across Telegram scopes."""
+        if (
+            self._cfg.integration.mode == IntegrationMode.OFFICIAL_PLANFIX_BOT
+            and not self._cfg.integration.use_helper_bot_in_official_mode
+        ):
+            raise UnsupportedModeError(
+                "clear_bot_commands is disabled in official_planfix_bot mode "
+                "when use_helper_bot_in_official_mode=false"
+            )
+        if not self._cfg.telegram.bot_token.get_secret_value().strip():
+            raise ConfigurationError("telegram.bot_token is required to clear bot commands")
         scopes: tuple[tuple[str, dict[str, Any] | None], ...] = (
             ("default", None),
             ("all_group_chats", {"type": "all_group_chats"}),

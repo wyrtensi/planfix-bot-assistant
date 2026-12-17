@@ -61,7 +61,7 @@ planfix-bot-assistant/
 │   ├── logging.py                         # structlog + redaction секретов и запрет PII body
 │   ├── errors.py                          # Иерархия доменных, клиентских и режимных ошибок
 │   ├── models/
-│   │   ├── domain.py                      # IntegrationMode, BindingMode, GroupRecord, TopicBinding, InviteRecord, OnboardingToken
+│   │   ├── domain.py                      # IntegrationMode, BindingMode, GroupRecord, TopicBinding, InviteRecord, GroupCreationJobRecord, OnboardingToken
 │   │   ├── api.py                         # Request/Response схемы /api/v1/*
 │   │   ├── planfix.py                     # Фильтры, пагинация, CommentFilter, Idempotency
 │   │   └── telegram.py                    # Права бота, минимальные DTO Update для onboarding_bot
@@ -70,6 +70,7 @@ planfix-bot-assistant/
 │   │   ├── migrations.py                  # Версионированный DDL + покрывающие индексы
 │   │   ├── state_repo.py                  # Состояние вебхука и режима
 │   │   ├── groups_repo.py                 # Реестр клиентских групп (включая binding_mode на группу)
+│   │   ├── group_jobs_repo.py             # Долговечная очередь создания супергрупп в SQLite
 │   │   ├── topics_repo.py                 # Идемпотентные привязки топиков и статусы bind
 │   │   ├── invites_repo.py                # Инвайт-ссылки (member_limit / join_request)
 │   │   └── onboarding_repo.py             # Одноразовые токены бота-пропуска и аудит привязки telegramId
@@ -94,6 +95,7 @@ planfix-bot-assistant/
 │   ├── services/
 │   │   ├── webhook_sync.py                # Атомарная синхронизация secretToken + setWebhook -> Planfix + проверка getWebhookInfo
 │   │   ├── maintenance.py                 # Проверка дрифта вебхука (auto_heal) и TTL-очистка SQLite
+│   │   ├── group_provisioning.py          # Создание супергрупп через assistant, немедленный upsert, FIFO-очередь 429
 │   │   ├── topics.py                      # Полный цикл топиков + тихий /task (own_bot) или делегирование (official_planfix_bot)
 │   │   ├── invites.py                     # Инвайты (member_limit=1 / join_request), отзыв, обновление
 │   │   ├── moderation.py                  # Управление чатом, аватарка, права, аудит прав бота (bot-rights)
@@ -107,9 +109,9 @@ planfix-bot-assistant/
 │   ├── runtime/
 │   │   └── container.py                   # Сборка зависимостей, lifespan, фоновые задачи, graceful shutdown
 │   ├── api/
-│   │   ├── app.py                         # FastAPI app, Bearer auth, единый обработчик ошибок (42 маршрута)
+│   │   ├── app.py                         # FastAPI app, Bearer auth, единый обработчик ошибок (46 маршрутов)
 │   │   ├── routes_health.py               # /healthz, /readyz, /api/v1/mode/status|sync-webhook|check-drift, /maintenance/cleanup
-│   │   ├── routes_groups.py               # Группы, register-batch, create-via-assistant, права, аватарка, оффбординг, bot-rights
+│   │   ├── routes_groups.py               # Группы, register-batch, create-via-assistant, jobs, права, аватарка, оффбординг, bot-rights
 │   │   ├── routes_topics.py               # Топики, #General, ручная допривязка /bind
 │   │   ├── routes_invites.py              # Инвайты и отзыв ссылок
 │   │   ├── routes_messages.py             # Сообщения: send, edit, delete, pin, unpin, reaction

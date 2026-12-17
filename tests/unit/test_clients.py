@@ -196,10 +196,15 @@ async def test_telegram_assistant_bridge_client() -> None:
         assert seen[-1][1]["skip_folder"] is True
         assert seen[-1][2].get("x-telegram-account") == "tech-1"
 
-        # With folder_name, skip_folder defaults to False
-        await bridge.create_group(title="Acme 2", folder_name="Clients")
+        # With folder_name, skip_folder defaults to False and whitespace is stripped
+        await bridge.create_group(title="Acme 2", folder_name="  Clients  ")
         assert seen[-1][1]["folder_name"] == "Clients"
         assert seen[-1][1]["skip_folder"] is False
+
+        # Empty folder_name is treated as unset so skip_folder defaults to True
+        await bridge.create_group(title="Acme 3", folder_name="   ")
+        assert "folder_name" not in seen[-1][1]
+        assert seen[-1][1]["skip_folder"] is True
 
         topic = await bridge.create_topic(
             telegram_chat_id=-100555111222,
@@ -238,6 +243,7 @@ async def test_telegram_assistant_bridge_client() -> None:
         assert seen[-1][1]["delete_messages"] is False
         assert seen[-1][1]["add_admins"] is False
         assert seen[-1][1]["anonymous"] is False
+        assert seen[-1][1]["other"] is False
         assert seen[-1][1]["change_info"] is False
 
         with pytest.raises(TelegramAssistantError) as exc_err:
@@ -441,6 +447,76 @@ async def test_telegram_assistant_timeout_default_and_429_retry_after() -> None:
             await bridge.create_group(title="Rate Limited Group 3")
         assert exc_none.value.http_status == 429
         assert exc_none.value.retry_after_seconds is None
+
+
+async def test_telegram_assistant_503_quarantine_zero_retry_and_redaction() -> None:
+    secret_val = "super-secret-bridge-token-999"
+    scenario = {"mode": "quarantine"}
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        if scenario["mode"] == "quarantine":
+            return httpx.Response(
+                503,
+                json={
+                    "error": "account_quarantined",
+                    "detail": {
+                        "error": "account_quarantined",
+                        "quarantine_seconds": 600,
+                        "message": f"bad token {secret_val}",
+                    },
+                },
+            )
+        if scenario["mode"] == "zero_retry":
+            return httpx.Response(
+                429,
+                json={"error": "rate_limited", "detail": "cooldown", "retry_after_seconds": 0},
+            )
+        if scenario["mode"] == "long_text":
+            return httpx.Response(
+                502,
+                text=f"Upstream failure token={secret_val} " + ("x" * 500),
+            )
+        raise httpx.ConnectError(f"cannot reach http://host?token={secret_val} " + ("y" * 400))
+
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(handler), base_url="http://assistant.local"
+    ) as raw:
+        bridge = TelegramAssistantClient(
+            base_url="http://assistant.local",
+            bearer_token=secret_val,
+            secrets=[secret_val],
+            http_client=raw,
+        )
+
+        with pytest.raises(TelegramAssistantError) as exc_q:
+            await bridge.create_group(title="Quarantine")
+        assert exc_q.value.http_status == 503
+        assert exc_q.value.retry_after_seconds == 600
+        assert exc_q.value.upstream_error_code == "account_quarantined"
+        assert secret_val not in exc_q.value.description
+        assert "[REDACTED]" in exc_q.value.description
+
+        scenario["mode"] = "zero_retry"
+        with pytest.raises(TelegramAssistantError) as exc_zero:
+            await bridge.create_group(title="Zero Retry")
+        assert exc_zero.value.http_status == 429
+        assert exc_zero.value.retry_after_seconds is None
+        assert exc_zero.value.upstream_error_code == "rate_limited"
+
+        scenario["mode"] = "long_text"
+        with pytest.raises(TelegramAssistantError) as exc_long:
+            await bridge.create_group(title="Long Text")
+        assert secret_val not in exc_long.value.description
+        assert "[REDACTED]" in exc_long.value.description
+        assert len(exc_long.value.description) <= 300
+
+        scenario["mode"] = "http_error"
+        with pytest.raises(TelegramAssistantError) as exc_net:
+            await bridge.create_group(title="Net Error")
+        assert exc_net.value.http_status == 503
+        assert secret_val not in exc_net.value.description
+        assert "[REDACTED]" in exc_net.value.description
+        assert len(exc_net.value.description) <= 300
 
 
 async def test_telegram_bot_admin_delete_my_commands() -> None:

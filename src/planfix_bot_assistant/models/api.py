@@ -47,6 +47,8 @@ class CreateGroupViaAssistantRequest(BaseModel):
     bot_username: str | None = None
     binding_mode: BindingMode | None = None
     bind_general_topic: bool = True
+    queue_if_rate_limited: bool = True
+    notify_lead_on_complete: bool = True
 
 
 class CreateTopicRequest(BaseModel):
@@ -113,7 +115,7 @@ class CreateInviteRequest(BaseModel):
 
 class CreateEmployeeInviteRequest(BaseModel):
     telegram_chat_id: int
-    employee_user_id: int | None = None
+    employee_user_id: int | None = Field(default=None, ge=1)
     employee_name: str | None = None
     expire_seconds: int = Field(default=86400, ge=60, le=2592000)
     member_limit: int = Field(default=1, ge=1, le=100)

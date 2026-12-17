@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -11,6 +12,11 @@ from typing import Any
 import aiosqlite
 
 from planfix_bot_assistant.storage.migrations import MIGRATIONS
+
+_ALTER_ADD_COL_RE = re.compile(
+    r"^\s*ALTER\s+TABLE\s+([A-Za-z_][A-Za-z0-9_]*)\s+ADD\s+COLUMN\s+([A-Za-z_][A-Za-z0-9_]*)\s+(.+)$",
+    re.IGNORECASE,
+)
 
 
 def utc_now_iso() -> str:
@@ -60,6 +66,17 @@ class Database:
                 await self.conn.execute(stmt)
             await self.conn.commit()
 
+    async def _column_exists(self, table: str, column: str) -> bool:
+        cursor = await self.conn.execute(f"PRAGMA table_info({table});")
+        rows = await cursor.fetchall()
+        return any(str(row[1]) == column for row in rows)
+
+    async def _ensure_column(self, table: str, column: str, definition: str) -> bool:
+        if await self._column_exists(table, column):
+            return False
+        await self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition};")
+        return True
+
     async def run_migrations(self) -> None:
         async with self._write_lock:
             await self.conn.execute(
@@ -81,7 +98,12 @@ class Database:
                 statements = [s.strip() for s in ddl.split(";") if s.strip()]
                 try:
                     for stmt in statements:
-                        await self.conn.execute(stmt)
+                        match = _ALTER_ADD_COL_RE.match(stmt)
+                        if match:
+                            table_name, col_name, col_def = match.groups()
+                            await self._ensure_column(table_name, col_name, col_def)
+                        else:
+                            await self.conn.execute(stmt)
                     await self.conn.execute(
                         "INSERT INTO schema_version (version, applied_at) VALUES (?, ?);",
                         (version, utc_now_iso()),
@@ -90,6 +112,10 @@ class Database:
                 except Exception:
                     await self.conn.rollback()
                     raise
+
+            # Defensive idempotent repair in case an existing DB bypassed ALTER TABLE
+            if await self._ensure_column("invite_links", "expire_date", "INTEGER"):
+                await self.conn.commit()
 
     async def close(self) -> None:
         if self._conn is not None:

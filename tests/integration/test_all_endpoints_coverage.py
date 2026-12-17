@@ -224,7 +224,7 @@ async def test_every_registered_fastapi_endpoint_is_exercised(tmp_path: Path) ->
                     json_body={"retention_days": 30},
                 )
 
-                # 2. Groups (all 11 endpoints)
+                # 2. Groups (all 13 endpoints)
                 await call(
                     client,
                     "POST",
@@ -243,7 +243,7 @@ async def test_every_registered_fastapi_endpoint_is_exercised(tmp_path: Path) ->
                         ]
                     },
                 )
-                await call(
+                cva_resp = await call(
                     client,
                     "POST",
                     "/api/v1/groups/create-via-assistant",
@@ -256,6 +256,18 @@ async def test_every_registered_fastapi_endpoint_is_exercised(tmp_path: Path) ->
                         "bot_username": "@example_planfix_bot",
                     },
                 )
+                job_id = cva_resp.json()["job_id"]
+                jobs_list = await call(client, "GET", "/api/v1/groups/jobs", "/api/v1/groups/jobs")
+                assert len(jobs_list.json()) == 1
+                await call(
+                    client,
+                    "GET",
+                    "/api/v1/groups/jobs/{job_id}",
+                    f"/api/v1/groups/jobs/{job_id}",
+                )
+                assert (
+                    await client.get("/api/v1/groups/jobs/missing-job", headers=headers)
+                ).status_code == 404
                 grps = await call(client, "GET", "/api/v1/groups", "/api/v1/groups")
                 assert len(grps.json()) == 3
                 await call(
@@ -546,7 +558,7 @@ async def test_every_registered_fastapi_endpoint_is_exercised(tmp_path: Path) ->
 
             uncovered = expected_routes - covered
             assert uncovered == set(), f"Uncovered HTTP routes: {sorted(uncovered)}"
-            assert len(expected_routes) == 44
+            assert len(expected_routes) == 46
         finally:
             await container.shutdown()
 

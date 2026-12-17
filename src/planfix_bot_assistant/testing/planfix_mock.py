@@ -52,6 +52,7 @@ class PlanfixMockState:
         self.synthetic_commands: list[dict[str, Any]] = []
         self.directory_entries: dict[int, list[dict[str, Any]]] = {}
         self.task_datatags: dict[int, list[dict[str, Any]]] = {}
+        self.task_comments: dict[int, list[dict[str, Any]]] = {}
         self.files: dict[int, dict[str, Any]] = {}
         self.incoming_webhooks: list[dict[str, Any]] = []
         self._next_id = 10000
@@ -229,6 +230,14 @@ def _handle_planfix_request(state: PlanfixMockState, request: httpx.Request) -> 
         body = orjson.loads(request.content) if request.content else {}
         state.task_datatags.setdefault(tid, []).append(body)
         return httpx.Response(201, json={"result": "success", "keys": [state.next_id()]})
+
+    tc_match = re.match(r"^/rest/task/(\d+)/comments/$", path)
+    if tc_match and request.method == "POST":
+        tid = int(tc_match.group(1))
+        body = orjson.loads(request.content) if request.content else {}
+        cid = state.next_id()
+        state.task_comments.setdefault(tid, []).append({"id": cid, **body})
+        return httpx.Response(201, json={"result": "success", "id": cid})
 
     # Directories
     de_match = re.match(r"^/rest/directory/(\d+)/entry/$", path)

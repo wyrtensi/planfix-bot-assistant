@@ -5,13 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
 
 from planfix_bot_assistant.api.deps import get_container, require_bearer_auth
-from planfix_bot_assistant.errors import ConfigurationError, NotFoundError
+from planfix_bot_assistant.errors import NotFoundError
 from planfix_bot_assistant.logging import redact_secrets
 from planfix_bot_assistant.models.api import (
     BatchRegisterGroupsRequest,
-    BindTopicRequest,
     CreateGroupViaAssistantRequest,
     MemberModerationRequest,
     OffboardUserRequest,
@@ -19,7 +19,7 @@ from planfix_bot_assistant.models.api import (
     UpdateGroupInfoRequest,
     UpdateGroupPermissionsRequest,
 )
-from planfix_bot_assistant.models.domain import BindingMode, GroupRecord
+from planfix_bot_assistant.models.domain import BindingMode, GroupJobStatus, GroupRecord
 from planfix_bot_assistant.runtime.container import ServiceContainer
 
 router = APIRouter(
@@ -104,68 +104,31 @@ async def register_groups_batch(
 async def create_group_via_assistant(
     req: CreateGroupViaAssistantRequest,
     container: ServiceContainer = Depends(get_container),
+) -> Any:
+    status_code, payload = await container.group_provisioning.create_group_via_assistant(req)
+    if status_code == 202:
+        return JSONResponse(status_code=202, content=payload)
+    return payload
+
+
+@router.get("/jobs")
+async def list_group_jobs(
+    status: GroupJobStatus | None = None,
+    container: ServiceContainer = Depends(get_container),
+) -> list[dict[str, Any]]:
+    rows = await container.group_jobs_repo.list_jobs(status=status)
+    return [r.model_dump(mode="json") for r in rows]
+
+
+@router.get("/jobs/{job_id}")
+async def get_group_job(
+    job_id: str,
+    container: ServiceContainer = Depends(get_container),
 ) -> dict[str, Any]:
-    if container.assistant is None:
-        raise ConfigurationError("telegram_assistant bridge is not enabled")
-    ast_res = await container.assistant.create_group(
-        title=req.title,
-        external_ref=req.external_ref or str(req.lead_task_id),
-        about=req.about,
-        folder_name=req.folder_name,
-        skip_folder=req.skip_folder,
-        enable_topics=req.enable_topics,
-        create_invite_link=req.create_invite_link,
-        admins=req.admins,
-        invite_only=req.invite_only,
-    )
-    chat_id = int(ast_res["telegram_chat_id"])
-    invite_link = ast_res.get("invite_link")
-
-    bot_add_res = None
-    if req.add_bot_as_admin:
-        raw_bot = (req.bot_username or container.config.telegram.bot_username).strip()
-        if not raw_bot:
-            me = await container.telegram.bot_admin.get_me()
-            raw_bot = str(me.get("username", "")).strip()
-        if not raw_bot:
-            raise ConfigurationError(
-                "bot_username (or telegram.bot_username) is required when add_bot_as_admin=true"
-            )
-        bot_ref = raw_bot if raw_bot.startswith("@") else f"@{raw_bot}"
-        bot_add_res = await container.assistant.add_bot(
-            telegram_chat_id=chat_id,
-            bot=bot_ref,
-            as_admin=True,
-        )
-
-    mode = req.binding_mode or BindingMode.from_integration_mode(container.config.integration.mode)
-    saved = await container.groups_repo.upsert(
-        GroupRecord(
-            telegram_chat_id=chat_id,
-            title=req.title,
-            lead_task_id=req.lead_task_id,
-            contact_id=req.contact_id,
-            general_chat_task_id=req.general_chat_task_id,
-            invite_link=invite_link,
-            binding_mode=mode,
-        )
-    )
-    general_bind = None
-    if req.bind_general_topic and req.general_chat_task_id:
-        general_bind = await container.topics.bind_topic(
-            None,
-            BindTopicRequest(
-                telegram_chat_id=chat_id,
-                chat_task_id=req.general_chat_task_id,
-                binding_mode=mode,
-            ),
-        )
-    return {
-        "group": saved.model_dump(mode="json"),
-        "assistant_response": ast_res,
-        "bot_add_response": bot_add_res,
-        "general_bind": general_bind,
-    }
+    job = await container.group_jobs_repo.get(job_id)
+    if job is None:
+        raise NotFoundError(f"Group creation job '{job_id}' not found")
+    return job.model_dump(mode="json")
 
 
 @router.post("/offboard-user")
